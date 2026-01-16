@@ -255,6 +255,10 @@ class Jeu {
         // (Exemple simplifié pour une pièce)
         $this->plateau->ajouterPiece(new Papier(0, 0, "Blanc"));
         $this->plateau->ajouterPiece(new Caillou(0, 1, "Blanc"));
+        $this->plateau->ajouterPiece(new Ciseau(0, 2, "Blanc"));
+        $this->plateau->ajouterPiece(new Caillou(0, 3, "Noir"));
+        $this->plateau->ajouterPiece(new Papier(0, 4, "Noir"));
+        $this->plateau->ajouterPiece(new Ciseau(0, 5, "Noir"));
         echo "Partie initialisée.\n";
     }
 
