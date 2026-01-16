@@ -1,0 +1,28 @@
+<?php 
+//Script de test pour les familles de pièces.
+include_once "Main.php";
+
+function testPieces() {
+    echo "--- Test des Pièces ---\n";
+    
+    $caillou = new Caillou(0, 0, "Blanc");
+    $papier = new Papier(0, 1, "Blanc");
+    $ciseau = new Ciseau(1, 0, "Noir");
+
+    // Test Papier bat Caillou
+    assert($papier->peutCapturer($caillou) === true, "erreur: le papier devrait capturer le caillou");
+    
+    // Test Caillou bat Ciseau
+    assert($caillou->peutCapturer($ciseau) === true, "erreur: le caillou devrait capturer le ciseau");
+    
+    // Test Ciseau bat Papier
+    assert($ciseau->peutCapturer($papier) === true, "erreur: le ciseau devrait capturer le papier");
+
+    // Test non-capture
+    assert($caillou->peutCapturer($papier) === false, "erreur: le caillou ne peut pas capturer le papier");
+
+    echo "tests réussis\n\n";
+}
+
+echo testPieces();
+?>
