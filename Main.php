@@ -2,11 +2,22 @@
 
 // --- CLASSES DE PIÈCES ---
 
+/**
+ * Classe de base représentant une pièce du jeu Capachi.
+ */
 abstract class Piece {
+    /** @var int Position horizontale */
     public int $x;
+    /** @var int Position verticale */
     public int $y;
+    /** @var string "Noir" ou "Blanc" */
     public string $couleur; // "Noir" ou "Blanc"
 
+    /**
+     * @param int $x
+     * @param int $y
+     * @param string $couleur
+     */
     public function __construct(int $x, int $y, string $couleur) {
         $this->x = $x;
         $this->y = $y;
@@ -19,19 +30,40 @@ abstract class Piece {
     abstract public function peutCapturer(Piece $cible): bool;
 }
 
+/**
+ * Spécialisation pour la famille Caillou.
+ */
 class Caillou extends Piece {
+    /**
+     * @param Piece $cible
+     * @return bool
+     */
     public function peutCapturer(Piece $cible): bool {
         return $cible instanceof Ciseau;
     }
 }
 
+/**
+ * Spécialisation pour la famille Papier.
+ */
 class Papier extends Piece {
+    /**
+     * @param Piece $cible
+     * @return bool
+     */
     public function peutCapturer(Piece $cible): bool {
         return $cible instanceof Caillou;
     }
 }
 
+/**
+ * Spécialisation pour la famille Ciseau.
+ */
 class Ciseau extends Piece {
+    /**
+     * @param Piece $cible
+     * @return bool
+     */
     public function peutCapturer(Piece $cible): bool {
         return $cible instanceof Papier;
     }
@@ -39,17 +71,32 @@ class Ciseau extends Piece {
 
 // --- CLASSE PLATEAU ---
 
+/**
+ * Gère la logique de la grille de jeu et les règles de mouvement.
+ */
 class Plateau {
+    /** @var array Grille 2D de 6x6 */
     private array $grille; // Tableau 2D [6][6]
 
+    /**
+     * Initialise le plateau vide.
+     */
     public function __construct() {
         $this->grille = array_fill(0, 6, array_fill(0, 6, null));
     }
 
+    /**
+     * @param Piece $piece
+     */
     public function ajouterPiece(Piece $piece): void {
         $this->grille[$piece->x][$piece->y] = $piece;
     }
 
+    /**
+     * @param int $x
+     * @param int $y
+     * @return Piece|null
+     */
     public function getPieceA(int $x, int $y): ?Piece {
         if ($x < 0 || $x > 5 || $y < 0 || $y > 5) return null;
         return $this->grille[$x][$y];
@@ -59,6 +106,10 @@ class Plateau {
      * Compte les pièces sur les 4 côtés (Haut, Bas, Gauche, Droite)
      */
     // Modification des paramètres de la méthode
+    /**
+     * @param Piece $piece
+     * @return int
+     */
     public function compterVoisins(Piece $piece): int {
         $voisins = 0;
         $directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
@@ -73,6 +124,10 @@ class Plateau {
 
     /**
      * Vérifie si le joueur a encore au moins un représentant de chaque famille
+     */
+    /**
+     * @param string $couleur
+     * @return bool
      */
     public function familleRestante(string $couleur): bool {
         $familles = ['Caillou' => false, 'Papier' => false, 'Ciseau' => false];
@@ -93,6 +148,10 @@ class Plateau {
      * Vérifie si une pièce spécifique peut bouger (voisins > 0)
      */
     // Modification des paramètres de la méthode
+    /**
+     * @param Piece $piece
+     * @return bool
+     */
     public function aDesMouvementsPossibles(Piece $piece): bool {
         return $this->compterVoisins($piece) > 0;
     }
@@ -100,11 +159,15 @@ class Plateau {
     /**
      * Vérifie si le joueur a au moins une pièce capable de bouger
      */
+    /**
+     * @param string $couleur
+     * @return bool
+     */
     public function peutEncoreJouer(string $couleur): bool {
         for ($x = 0; $x < 6; $x++) {
             for ($y = 0; $y < 6; $y++) {
                 $p = $this->getPieceA($x, $y);
-                if ($p && $p->couleur === $couleur && $this->aDesMouvementsPossibles($x, $y)) {
+                if ($p && $p->couleur === $couleur && $this->aDesMouvementsPossibles($p)) {
                     return true;
                 }
             }
@@ -113,6 +176,11 @@ class Plateau {
     }
 
     // Changement des parametres (on donne directement la piece au lieu des coordonnées)
+    /**
+     * @param Piece $piece
+     * @param int $x2
+     * @param int $y2
+     */
     public function deplacerPiece(Piece $piece, int $x2, int $y2): void {
         $piece->x = $x2;
         $piece->y = $y2;
@@ -121,6 +189,12 @@ class Plateau {
     }
 
     // nouvelle methode qui permet de verifier si la piece peut se deplacer sur une case donnée en parametre
+    /**
+     * @param Piece $piece
+     * @param int $x2
+     * @param int $y2
+     * @return bool
+     */
     public function verifierCase(Piece $piece, int $x2, int $y2): bool {
         if(grille[$x2][$y2] != null || $piece->peutCapturer(this->getPieceA($x2, $y2))) {
             return true;
@@ -156,15 +230,26 @@ class Plateau {
 
 // --- CLASSE JEU ---
 
+/**
+ * Moteur du jeu Capachi gérant les tours et les conditions de victoire.
+ */
 class Jeu {
+    /** @var string */
     private string $joueurActuel;
+    /** @var Plateau */
     private Plateau $plateau;
 
+    /**
+     * Initialise une nouvelle partie.
+     */
     public function __construct() {
         $this->plateau = new Plateau();
         $this->joueurActuel = "Blanc";
     }
 
+    /**
+     * Place les pièces initiales.
+     */
     public function initialiserPartie(): void {
         // Logique pour placer les 12 pièces de chaque joueur sur le plateau
         // (Exemple simplifié pour une pièce)
@@ -173,10 +258,17 @@ class Jeu {
         echo "Partie initialisée.\n";
     }
 
+    /**
+     * Alterne entre les joueurs Blanc et Noir.
+     */
     public function changerJoueurActuel(): void {
         $this->joueurActuel = ($this->joueurActuel === "Blanc") ? "Noir" : "Blanc";
     }
 
+    /**
+     * Vérifie si une condition de fin de partie est remplie.
+     * @return bool
+     */
     public function verifierVictoire(): bool {
         $adversaire = ($this->joueurActuel === "Blanc") ? "Noir" : "Blanc";
 
