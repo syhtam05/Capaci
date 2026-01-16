@@ -91,8 +91,9 @@ class Plateau {
     /**
      * Vérifie si une pièce spécifique peut bouger (voisins > 0)
      */
-    public function aDesMouvementsPossibles(int $x, int $y): bool {
-        return $this->compterVoisins($x, $y) > 0;
+    // Modification des paramètres de la méthode
+    public function aDesMouvementsPossibles(Piece $piece): bool {
+        return $this->compterVoisins($piece) > 0;
     }
 
     /**
