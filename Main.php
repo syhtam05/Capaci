@@ -58,12 +58,13 @@ class Plateau {
     /**
      * Compte les pièces sur les 4 côtés (Haut, Bas, Gauche, Droite)
      */
-    public function compterVoisins(int $x, int $y): int {
+    // Modification des paramètres de la méthode
+    public function compterVoisins(Piece $piece): int {
         $voisins = 0;
         $directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
 
         foreach ($directions as $d) {
-            if ($this->getPieceA($x + $d[0], $y + $d[1]) !== null) {
+            if ($this->getPieceA($piece->x + $d[0], $piece->y + $d[1]) !== null) {
                 $voisins++;
             }
         }
