@@ -119,6 +119,39 @@ class Plateau {
         $this->grille[$x2][$y2] = $piece;
         $this->grille[$piece->x][$piece->y] = null;
     }
+
+    // nouvelle methode qui permet de verifier si la piece peut se deplacer sur une case donnée en parametre
+    public function verifierCase(Piece $piece, int $x2, int $y2): bool {
+        if(grille[$x2][$y2] != null || $piece->peutCapturer(this->getPieceA($x2, $y2))) {
+            return true;
+        }
+
+        $nbVoisins = compterVoisins($piece);
+        $distX = abs($x2 - $piece->$x);
+        $distY = abs($y2 - $piece->$y);
+        if (!($distX <= $nbVoisins && $distY <= $nbVoisins)){
+            return false;
+        }
+
+        if ($piece->x == $x2 && $piece->y != $y2){
+            return true;
+        }
+        if($piece->y == $y2 && $piece->x != $x2){
+            return true;
+        }
+        if ($x2 == $piece->x - $distX && $y2 == $piece->y - $distX){
+            return true;
+        }
+        if ($x2 == $piece->x + $distX && $y2 == $piece->y + $distX){
+            return true;
+        }
+        if ($x2 == $piece->x - $distX && $y2 == $piece->y + $distX){
+            return true;
+        }
+        if ($x2 == $piece->x + $distX && $y2 == $piece->y - $distX){
+            return true;
+        }
+    }
 }
 
 // --- CLASSE JEU ---
