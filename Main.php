@@ -110,14 +110,12 @@ class Plateau {
         return false;
     }
 
-    public function deplacerPiece(int $x1, int $y1, int $x2, int $y2): void {
-        $piece = $this->getPieceA($x1, $y1);
-        if ($piece) {
-            $piece->x = $x2;
-            $piece->y = $y2;
-            $this->grille[$x2][$y2] = $piece;
-            $this->grille[$x1][$y1] = null;
-        }
+    // Changement des parametres (on donne directement la piece au lieu des coordonnées)
+    public function deplacerPiece(Piece $piece, int $x2, int $y2): void {
+        $piece->x = $x2;
+        $piece->y = $y2;
+        $this->grille[$x2][$y2] = $piece;
+        $this->grille[$piece->x][$piece->y] = null;
     }
 }
 
@@ -162,8 +160,4 @@ class Jeu {
         return false;
     }
 }
-
-// --- TEST ---
-$partie = new Jeu();
-$partie->initialiserPartie();
 ?>
