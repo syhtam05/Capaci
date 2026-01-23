@@ -1,4 +1,6 @@
 <?php
+include_once "../Piece/AbstractPiece.php";
+
 /**
  * Gère la logique de la grille de jeu et les règles de mouvement.
  */
@@ -17,10 +19,10 @@ class Plateau {
      * Ajoute une pièce sur le plateau à des coordonnées précises.
      * * @param int $x Colonne (0-5)
      * @param int $y Ligne (0-5)
-     * @param Piece $piece L'objet pièce à placer
+     * @param AbstractPiece $piece L'objet pièce à placer
      * @throws Exception Si les coordonnées sont hors limites ou la case occupée
      */
-    public function ajouterPiece(int $x, int $y, Piece $piece): void {
+    public function ajouterPiece(int $x, int $y, AbstractPiece $piece): void {
         // 1. Vérification des limites du plateau (6x6)
         if ($x < 0 || $x >= 6 || $y < 0 || $y >= 6) {
             throw new Exception("Coordonnées ($x, $y) hors limites du plateau.");
@@ -38,9 +40,9 @@ class Plateau {
     /**
      * @param int $x
      * @param int $y
-     * @return Piece|null
+     * @return AbstractPiece|null
      */
-    public function getPieceA(int $x, int $y): ?Piece {
+    public function getPieceA(int $x, int $y): ?AbstractPiece {
         if ($x < 0 || $x > 5 || $y < 0 || $y > 5) return null;
         return $this->grille[$x][$y];
     }
@@ -50,7 +52,7 @@ class Plateau {
      */
     // Modification des paramètres de la méthode
     /**
-     * @param Piece $piece
+     * @param AbstractPiece $piece
      * @return int
      */
     public function compterVoisins(int $x, int $y): int {

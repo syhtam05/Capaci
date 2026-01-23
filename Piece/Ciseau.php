@@ -1,16 +1,20 @@
+<?php
+include_once "AbstractPiece.php";
+
 /**
  * Spécialisation pour la famille Ciseau.
  */
-class Ciseau extends Piece {
+class Ciseau extends AbstractPiece {
     public function __construct(string $couleur) {
         $this->couleur = $couleur;
     }
 
     /**
-     * @param Piece $cible
+     * @param AbstractPiece $cible
      * @return bool
      */
-    public function peutCapturer(Piece $cible): bool {
+    public function peutCapturer(AbstractPiece $cible): bool {
         return $cible instanceof Papier;
     }
 }
+?>
