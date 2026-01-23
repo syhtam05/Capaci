@@ -87,9 +87,24 @@ class Plateau {
     }
 
     /**
-     * @param Piece $piece
+     * Ajoute une pièce sur le plateau à des coordonnées précises.
+     * * @param int $x Colonne (0-5)
+     * @param int $y Ligne (0-5)
+     * @param Piece $piece L'objet pièce à placer
+     * @throws Exception Si les coordonnées sont hors limites ou la case occupée
      */
     public function ajouterPiece(int $x, int $y, Piece $piece): void {
+        // 1. Vérification des limites du plateau (6x6)
+        if ($x < 0 || $x >= 6 || $y < 0 || $y >= 6) {
+            throw new Exception("Coordonnées ($x, $y) hors limites du plateau.");
+        }
+
+        // 2. Vérification si la case est déjà prise (optionnel mais conseillé)
+        if ($this->grille[$x][$y] !== null) {
+            throw new Exception("La case ($x, $y) est déjà occupée.");
+        }
+
+        // 3. Placement de la pièce
         $this->grille[$x][$y] = $piece;
     }
 
@@ -136,7 +151,7 @@ class Plateau {
         for ($x = 0; $x < 6; $x++) {
             for ($y = 0; $y < 6; $y++) {
                 $p = $this->getPieceA($x, $y);
-                if ($p && $p->couleur === $couleur) {
+                if ($p && $p->getCouleur() === $couleur) {
                     $familles[get_class($p)] = true;
                 }
             }
@@ -168,7 +183,7 @@ class Plateau {
         for ($x = 0; $x < 6; $x++) {
             for ($y = 0; $y < 6; $y++) {
                 $p = $this->getPieceA($x, $y);
-                if ($p && $p->couleur === $couleur && $this->aDesMouvementsPossibles($x, $y)) {
+                if ($p && $p->getCouleur() === $couleur && $this->aDesMouvementsPossibles($x, $y)) {
                     return true;
                 }
             }
@@ -252,12 +267,12 @@ class Jeu {
     public function initialiserPartie(): void {
         // Logique pour placer les 12 pièces de chaque joueur sur le plateau
         // (Exemple simplifié pour une pièce)
-        $this->plateau->ajouterPiece(new Papier("Blanc"));
-        $this->plateau->ajouterPiece(new Caillou("Blanc"));
-        $this->plateau->ajouterPiece(new Ciseau("Blanc"));
-        $this->plateau->ajouterPiece(new Caillou("Noir"));
-        $this->plateau->ajouterPiece(new Papier("Noir"));
-        $this->plateau->ajouterPiece(new Ciseau("Noir"));
+        $this->plateau->ajouterPiece(0, 0, new Papier("Blanc"));
+        $this->plateau->ajouterPiece(0, 1, new Caillou("Blanc"));
+        $this->plateau->ajouterPiece(0, 2, new Ciseau("Blanc"));
+        $this->plateau->ajouterPiece(0, 3, new Caillou("Noir"));
+        $this->plateau->ajouterPiece(0, 4, new Papier("Noir"));
+        $this->plateau->ajouterPiece(0, 5, new Ciseau("Noir"));
         echo "Partie initialisée.\n";
     }
 
@@ -288,6 +303,10 @@ class Jeu {
         }
 
         return false;
+    }
+
+    public function getJoueurActuel(): string {
+        return $this->joueurActuel;
     }
 }
 ?>
