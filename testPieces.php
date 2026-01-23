@@ -5,9 +5,9 @@ include_once "Main.php";
 function testPieces() {
     echo "--- Test des Pièces ---\n";
     
-    $caillou = new Caillou(0, 0, "Blanc");
-    $papier = new Papier(0, 1, "Blanc");
-    $ciseau = new Ciseau(1, 0, "Noir");
+    $caillou = new Caillou("Blanc");
+    $papier = new Papier("Blanc");
+    $ciseau = new Ciseau("Noir");
 
     // Test Papier bat Caillou
     assert($papier->peutCapturer($caillou) === true, "erreur: le papier devrait capturer le caillou");
@@ -20,6 +20,9 @@ function testPieces() {
 
     // Test non-capture
     assert($caillou->peutCapturer($papier) === false, "erreur: le caillou ne peut pas capturer le papier");
+
+    // Test couleur
+    assert($caillou->getCouleur() === "Blanc", "erreur: le caillou ne peut pas capturer le papier");
 
     echo "tests réussis\n\n";
 }

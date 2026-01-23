@@ -6,34 +6,27 @@
  * Classe de base représentant une pièce du jeu Capachi.
  */
 abstract class Piece {
-    /** @var int Position horizontale */
-    public int $x;
-    /** @var int Position verticale */
-    public int $y;
     /** @var string "Noir" ou "Blanc" */
-    public string $couleur; // "Noir" ou "Blanc"
-
-    /**
-     * @param int $x
-     * @param int $y
-     * @param string $couleur
-     */
-    public function __construct(int $x, int $y, string $couleur) {
-        $this->x = $x;
-        $this->y = $y;
-        $this->couleur = $couleur;
-    }
+    protected string $couleur; // "Noir" ou "Blanc"
 
     /**
      * Méthode abstraite pour définir qui bat qui
      */
     abstract public function peutCapturer(Piece $cible): bool;
+
+    public function getCouleur(): string {
+        return $this->couleur;
+    }
 }
 
 /**
  * Spécialisation pour la famille Caillou.
  */
 class Caillou extends Piece {
+    public function __construct(string $couleur) {
+        $this->couleur = $couleur;
+    }
+
     /**
      * @param Piece $cible
      * @return bool
@@ -47,6 +40,10 @@ class Caillou extends Piece {
  * Spécialisation pour la famille Papier.
  */
 class Papier extends Piece {
+    public function __construct(string $couleur) {
+        $this->couleur = $couleur;
+    }
+
     /**
      * @param Piece $cible
      * @return bool
@@ -60,6 +57,10 @@ class Papier extends Piece {
  * Spécialisation pour la famille Ciseau.
  */
 class Ciseau extends Piece {
+    public function __construct(string $couleur) {
+        $this->couleur = $couleur;
+    }
+
     /**
      * @param Piece $cible
      * @return bool
@@ -88,8 +89,8 @@ class Plateau {
     /**
      * @param Piece $piece
      */
-    public function ajouterPiece(Piece $piece): void {
-        $this->grille[$piece->x][$piece->y] = $piece;
+    public function ajouterPiece(int $x, int $y, Piece $piece): void {
+        $this->grille[$x][$y] = $piece;
     }
 
     /**
@@ -110,12 +111,12 @@ class Plateau {
      * @param Piece $piece
      * @return int
      */
-    public function compterVoisins(Piece $piece): int {
+    public function compterVoisins(int $x, int $y): int {
         $voisins = 0;
         $directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
 
         foreach ($directions as $d) {
-            if ($this->getPieceA($piece->x + $d[0], $piece->y + $d[1]) !== null) {
+            if ($this->getPieceA($x + $d[0], $y + $d[1]) !== null) {
                 $voisins++;
             }
         }
@@ -152,8 +153,8 @@ class Plateau {
      * @param Piece $piece
      * @return bool
      */
-    public function aDesMouvementsPossibles(Piece $piece): bool {
-        return $this->compterVoisins($piece) > 0;
+    public function aDesMouvementsPossibles(int $x, int $y): bool {
+        return $this->compterVoisins($x, $y) > 0;
     }
 
     /**
@@ -167,7 +168,7 @@ class Plateau {
         for ($x = 0; $x < 6; $x++) {
             for ($y = 0; $y < 6; $y++) {
                 $p = $this->getPieceA($x, $y);
-                if ($p && $p->couleur === $couleur && $this->aDesMouvementsPossibles($p)) {
+                if ($p && $p->couleur === $couleur && $this->aDesMouvementsPossibles($x, $y)) {
                     return true;
                 }
             }
@@ -181,11 +182,9 @@ class Plateau {
      * @param int $x2
      * @param int $y2
      */
-    public function deplacerPiece(Piece $piece, int $x2, int $y2): void {
-        $piece->x = $x2;
-        $piece->y = $y2;
+    public function deplacerPiece(int $x1, int $y1, int $x2, int $y2): void {
         $this->grille[$x2][$y2] = $piece;
-        $this->grille[$piece->x][$piece->y] = null;
+        $this->grille[$x1][$y1] = null;
     }
 
     // nouvelle methode qui permet de verifier si la piece peut se deplacer sur une case donnée en parametre
@@ -195,34 +194,34 @@ class Plateau {
      * @param int $y2
      * @return bool
      */
-    public function verifierCase(Piece $piece, int $x2, int $y2): bool {
-        if(grille[$x2][$y2] != null || $piece->peutCapturer(this->getPieceA($x2, $y2))) {
+    public function verifierCase(int $x1, int $y1, int $x2, int $y2): bool {
+        if($this->grille[$x2][$y2] != null || $this->getPieceA($x1, $y1)->peutCapturer($this->getPieceA($x2, $y2))) {
             return true;
         }
 
-        $nbVoisins = compterVoisins($piece);
-        $distX = abs($x2 - $piece->$x);
-        $distY = abs($y2 - $piece->$y);
+        $nbVoisins = compterVoisins($x1, $y1);
+        $distX = abs($x2 - $x1);
+        $distY = abs($y2 - $y1);
         if (!($distX <= $nbVoisins && $distY <= $nbVoisins)){
             return false;
         }
 
-        if ($piece->x == $x2 && $piece->y != $y2){
+        if ($x1 == $x2 && $piece->y != $y2){
             return true;
         }
-        if($piece->y == $y2 && $piece->x != $x2){
+        if($y1 == $y2 && $x1 != $x2){
             return true;
         }
-        if ($x2 == $piece->x - $distX && $y2 == $piece->y - $distX){
+        if ($x2 == $x1 - $distX && $y2 ==  - $distX){
             return true;
         }
-        if ($x2 == $piece->x + $distX && $y2 == $piece->y + $distX){
+        if ($x2 == $x1 + $distX && $y2 == $y1 + $distX){
             return true;
         }
-        if ($x2 == $piece->x - $distX && $y2 == $piece->y + $distX){
+        if ($x2 == $x1 - $distX && $y2 == $y1 + $distX){
             return true;
         }
-        if ($x2 == $piece->x + $distX && $y2 == $piece->y - $distX){
+        if ($x2 == $x1 + $distX && $y2 == $y1 - $distX){
             return true;
         }
     }
@@ -253,12 +252,12 @@ class Jeu {
     public function initialiserPartie(): void {
         // Logique pour placer les 12 pièces de chaque joueur sur le plateau
         // (Exemple simplifié pour une pièce)
-        $this->plateau->ajouterPiece(new Papier(0, 0, "Blanc"));
-        $this->plateau->ajouterPiece(new Caillou(0, 1, "Blanc"));
-        $this->plateau->ajouterPiece(new Ciseau(0, 2, "Blanc"));
-        $this->plateau->ajouterPiece(new Caillou(0, 3, "Noir"));
-        $this->plateau->ajouterPiece(new Papier(0, 4, "Noir"));
-        $this->plateau->ajouterPiece(new Ciseau(0, 5, "Noir"));
+        $this->plateau->ajouterPiece(new Papier("Blanc"));
+        $this->plateau->ajouterPiece(new Caillou("Blanc"));
+        $this->plateau->ajouterPiece(new Ciseau("Blanc"));
+        $this->plateau->ajouterPiece(new Caillou("Noir"));
+        $this->plateau->ajouterPiece(new Papier("Noir"));
+        $this->plateau->ajouterPiece(new Ciseau("Noir"));
         echo "Partie initialisée.\n";
     }
 
