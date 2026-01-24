@@ -15,14 +15,15 @@ class Plateau {
         $this->grille = array_fill(0, 6, array_fill(0, 6, null));
     }
 
-    /**
-     * Ajoute une pièce sur le plateau à des coordonnées précises.
-     * * @param int $x Colonne (0-5)
-     * @param int $y Ligne (0-5)
-     * @param AbstractPiece $piece L'objet pièce à placer
-     * @throws Exception Si les coordonnées sont hors limites ou la case occupée
-     */
     public function ajouterPiece(int $x, int $y, AbstractPiece $piece): void {
+        /**
+         * Ajoute une pièce sur le plateau à des coordonnées précises.
+         * * @param int $x Colonne (0-5)
+         * @param int $y Ligne (0-5)
+         * @param AbstractPiece $piece L'objet pièce à placer
+         * @throws Exception Si les coordonnées sont hors limites ou la case occupée
+         */
+
         // 1. Vérification des limites du plateau (6x6)
         if ($x < 0 || $x >= 6 || $y < 0 || $y >= 6) {
             throw new Exception("Coordonnées ($x, $y) hors limites du plateau.");
@@ -37,12 +38,13 @@ class Plateau {
         $this->grille[$x][$y] = $piece;
     }
 
-    /**
-     * @param int $x
-     * @param int $y
-     * @return AbstractPiece|null
-     */
     public function getPieceA(int $x, int $y): ?AbstractPiece {
+            /**
+             * @param int $x
+             * @param int $y
+             * @return AbstractPiece|null
+             */
+
         if ($x < 0 || $x > 5 || $y < 0 || $y > 5) return null;
         return $this->grille[$x][$y];
     }
@@ -51,11 +53,12 @@ class Plateau {
      * Compte les pièces sur les 4 côtés (Haut, Bas, Gauche, Droite)
      */
     // Modification des paramètres de la méthode
-    /**
-     * @param AbstractPiece $piece
-     * @return int
-     */
     public function compterVoisins(int $x, int $y): int {
+            /**
+             * @param AbstractPiece $piece
+             * @return int
+             */
+
         $voisins = 0;
         $directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
 
@@ -70,11 +73,12 @@ class Plateau {
     /**
      * Vérifie si le joueur a encore au moins un représentant de chaque famille
      */
-    /**
-     * @param string $couleur
-     * @return bool
-     */
     public function familleRestante(string $couleur): bool {
+        /**
+         * @param string $couleur
+         * @return bool
+         */
+
         $familles = ['Caillou' => false, 'Papier' => false, 'Ciseau' => false];
 
         for ($x = 0; $x < 6; $x++) {
@@ -93,22 +97,24 @@ class Plateau {
      * Vérifie si une pièce spécifique peut bouger (voisins > 0)
      */
     // Modification des paramètres de la méthode
-    /**
-     * @param Piece $piece
-     * @return bool
-     */
     public function aDesMouvementsPossibles(int $x, int $y): bool {
+        /**
+         * @param Piece $piece
+         * @return bool
+         */
+
         return $this->compterVoisins($x, $y) > 0;
     }
 
     /**
      * Vérifie si le joueur a au moins une pièce capable de bouger
      */
-    /**
-     * @param string $couleur
-     * @return bool
-     */
     public function peutEncoreJouer(string $couleur): bool {
+        /**
+         * @param string $couleur
+         * @return bool
+         */
+
         for ($x = 0; $x < 6; $x++) {
             for ($y = 0; $y < 6; $y++) {
                 $p = $this->getPieceA($x, $y);
@@ -121,24 +127,26 @@ class Plateau {
     }
 
     // Changement des parametres (on donne directement la piece au lieu des coordonnées)
-    /**
-     * @param Piece $piece
-     * @param int $x2
-     * @param int $y2
-     */
     public function deplacerPiece(int $x1, int $y1, int $x2, int $y2): void {
+            /**
+             * @param Piece $piece
+             * @param int $x2
+             * @param int $y2
+             */
+
         $this->grille[$x2][$y2] = $piece;
         $this->grille[$x1][$y1] = null;
     }
 
     // nouvelle methode qui permet de verifier si la piece peut se deplacer sur une case donnée en parametre
-    /**
-     * @param Piece $piece
-     * @param int $x2
-     * @param int $y2
-     * @return bool
-     */
     public function verifierCase(int $x1, int $y1, int $x2, int $y2): bool {
+        /**
+         * @param Piece $piece
+         * @param int $x2
+         * @param int $y2
+         * @return bool
+         */
+
         if($this->grille[$x2][$y2] != null || $this->getPieceA($x1, $y1)->peutCapturer($this->getPieceA($x2, $y2))) {
             return true;
         }
