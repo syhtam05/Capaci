@@ -12,6 +12,7 @@ function testJeu() {
     // Test changement de joueur
     // Par défaut c'est Blanc
     $jeu->changerJoueurActuel(); // Passe à Noir
+    assert($jeu->getJoueurActuel() === "Noir");
     
     // On initialise
     $jeu->initialiserPartie();
