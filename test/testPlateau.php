@@ -1,9 +1,9 @@
 <?php
 
-include_once "Piece/Caillou.php";
-include_once "Piece/Ciseau.php";
-include_once "Piece/Feuille.php";
-include_once "Plateau/Plateau.php";
+include_once "../Piece/Caillou.php";
+include_once "../Piece/Ciseau.php";
+include_once "../Piece/Feuille.php";
+include_once "../Plateau/Plateau.php";
 
 function testPlateau() {
     echo "--- Test du Plateau ---\n";

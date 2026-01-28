@@ -1,6 +1,10 @@
 <?php
 
-include_once "Main.php";
+include_once "../Jeu.php";
+include_once "../Plateau/Plateau.php";
+include_once "../Piece/Feuille.php";
+include_once "../Piece/Caillou.php";
+include_once "../Piece/Ciseau.php";
 
 /**
  * Script de test pour le moteur de jeu.
