@@ -12,6 +12,10 @@ abstract class AbstractPiece {
     abstract public function peutCapturer(AbstractPiece $cible): bool;
 
     public function getCouleur(): string {
+        /**
+         * @return string
+         */
+
         return $this->couleur;
     }
 }

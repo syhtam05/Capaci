@@ -9,11 +9,11 @@ class Papier extends AbstractPiece {
         $this->couleur = $couleur;
     }
 
-    /**
-     * @param AbstractPiece $cible
-     * @return bool
-     */
     public function peutCapturer(AbstractPiece $cible): bool {
+        /**
+         * @param AbstractPiece $cible
+         * @return bool
+         */
         return $cible instanceof Caillou;
     }
 }
