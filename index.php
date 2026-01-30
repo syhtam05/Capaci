@@ -32,8 +32,11 @@ $ui = new CapaciUIGenerator();
 echo "<html><head><title>Capaci Game</title></head><body>";
 echo "<h2>Joueur actuel : " . $partie->getJoueurActuel() . "</h2>";
 
-// Ici on appelle votre générateur d'UI
-// Par exemple, pour afficher le début du tour :
-echo $ui->pageDebutTour($partie->getJoueurActuel(), "Blanc");
+$action = $_POST['action'] ?? null;
+if ($action === 'commencer') {
+    include 'interface.html';
+} else {
+    echo $ui->pageDebutTour($partie->getJoueurActuel(), "Blanc");
+}
 
 echo "</body></html>";
