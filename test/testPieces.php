@@ -1,8 +1,8 @@
 <?php 
 //Script de test pour les familles de pièces.
-include_once "Piece/Caillou.php";
-include_once "Piece/Ciseau.php";
-include_once "Piece/Feuille.php";
+include_once "../Piece/Caillou.php";
+include_once "../Piece/Ciseau.php";
+include_once "../Piece/Feuille.php";
 
 function testPieces() {
     echo "--- Test des Pièces ---\n";
