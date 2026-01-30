@@ -36,7 +36,7 @@ $action = $_POST['action'] ?? null;
 if ($action === 'commencer') {
     include 'interface.html';
 } else {
-    echo $ui->pageDebutTour($partie->getJoueurActuel(), "Blanc");
+    echo $ui->pageDebutTour($partie->getJoueurActuel(), $partie->getJoueurActuel());
 }
 
 echo "</body></html>";

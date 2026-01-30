@@ -19,7 +19,7 @@ class PartieCapaci {
      */
     public function __construct() {
         $this->plateau = new Plateau();
-        $this->joueurActuel = "Blanc";
+        $this->joueurActuel = "Bleu";
         $this->etatPartie = "debut";
     }
 
@@ -29,20 +29,20 @@ class PartieCapaci {
     public function initialiserPartie(): void {
         // Logique pour placer les 12 pièces de chaque joueur sur le plateau
         // (Exemple simplifié pour une pièce)
-        $this->plateau->ajouterPiece(0, 0, new Papier("Blanc"));
-        $this->plateau->ajouterPiece(0, 1, new Caillou("Blanc"));
-        $this->plateau->ajouterPiece(0, 2, new Ciseau("Blanc"));
-        $this->plateau->ajouterPiece(0, 3, new Caillou("Noir"));
-        $this->plateau->ajouterPiece(0, 4, new Papier("Noir"));
-        $this->plateau->ajouterPiece(0, 5, new Ciseau("Noir"));
+        $this->plateau->ajouterPiece(0, 0, new Papier("Bleu"));
+        $this->plateau->ajouterPiece(0, 1, new Caillou("Bleu"));
+        $this->plateau->ajouterPiece(0, 2, new Ciseau("Bleu"));
+        $this->plateau->ajouterPiece(0, 3, new Caillou("Rouge"));
+        $this->plateau->ajouterPiece(0, 4, new Papier("Rouge"));
+        $this->plateau->ajouterPiece(0, 5, new Ciseau("Rouge"));
         echo "Partie initialisée.\n";
     }
 
     /**
-     * Alterne entre les joueurs Blanc et Noir.
+     * Alterne entre les joueurs Bleu et Rouge.
      */
     public function changerJoueurActuel(): void {
-        $this->joueurActuel = ($this->joueurActuel === "Blanc") ? "Noir" : "Blanc";
+        $this->joueurActuel = ($this->joueurActuel === "Bleu") ? "Rouge" : "Bleu";
     }
 
     /**
@@ -50,7 +50,7 @@ class PartieCapaci {
      * @return bool
      */
     public function verifierVictoire(): bool {
-        $adversaire = ($this->joueurActuel === "Blanc") ? "Noir" : "Blanc";
+        $adversaire = ($this->joueurActuel === "Bleu") ? "Rouge" : "Bleu";
 
         // Condition 1 : L'adversaire a perdu une famille complète
         if (!$this->plateau->familleRestante($adversaire)) {
