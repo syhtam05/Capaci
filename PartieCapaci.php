@@ -1,4 +1,5 @@
 <?php
+require_once 'Plateau/Plateau.php';
 // --- CLASSE JEU ---
 
 /**
@@ -19,6 +20,7 @@ class PartieCapaci {
     public function __construct() {
         $this->plateau = new Plateau();
         $this->joueurActuel = "Blanc";
+        $this->etatPartie = "debut";
     }
 
     /**

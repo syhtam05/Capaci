@@ -1,5 +1,5 @@
 <?php
-include_once "../Piece/AbstractPiece.php";
+require_once 'Piece/AbstractPiece.php';
 
 /**
  * Gère la logique de la grille de jeu et les règles de mouvement.
