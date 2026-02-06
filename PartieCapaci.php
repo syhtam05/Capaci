@@ -8,6 +8,7 @@ class PartieCapaci {
     public string $joueur1;
     public string $joueur2;
     private string $joueurActuel;
+    private string $pseudoActuel;
     public string $etatPartie;
     /** @var Plateau */
     private Plateau $plateau;
@@ -18,7 +19,8 @@ class PartieCapaci {
     public function __construct() {
         $this->plateau = new Plateau();
         $this->joueurActuel = "Bleu";
-        $this->etatPartie = "debut";
+        $this->pseudoActuel = "";
+        $this->etatPartie = "Login";
     }
 
     public function setEtatPartie(string $nouvelEtat): void {
@@ -102,6 +104,14 @@ class PartieCapaci {
 
     public function getJoueurActuel(): string {
         return $this->joueurActuel;
+    }
+
+    public function setPseudoActuel(string $pseudo): void {
+        $this->pseudoActuel = $pseudo;
+    }
+
+    public function getPseudoActuel(): string {
+        return $this->pseudoActuel;
     }
 }
 ?>

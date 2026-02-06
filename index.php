@@ -26,6 +26,11 @@ unset($_SESSION['erreur']); // On efface l'erreur après l'avoir récupérée
 
         <?php 
         switch ($etat) {
+
+            case "Login":
+                echo $ui->pageLogin();
+                break;
+
             case "ChoixPiece":
                 echo "<div class='info-tour'><h2>Joueur " . $partie->getJoueurActuel() . " : Sélectionnez une pièce</h2></div>";
                 // Tous les clics sur le plateau envoient vers action.php

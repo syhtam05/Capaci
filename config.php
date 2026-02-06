@@ -10,9 +10,9 @@ require_once 'UI/CapaciUIGenerator.php';
 session_start();
 
 if (!isset($_SESSION['partie'])) {
-    echo "CC";
     $partie = new PartieCapaci();
     $partie->initialiserPartie();
+    $partie->setEtatPartie("Login");
     $_SESSION['partie'] = $partie;
 } else {
     $partie = $_SESSION['partie'];

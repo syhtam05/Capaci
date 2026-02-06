@@ -20,6 +20,17 @@ class CapaciUIGenerator {
     }
 
     /**
+     * Page Login : Identification du joueur
+     */
+    public function pageLogin(): string {
+        $html = "<form method='POST' action='action.php'>";
+        $html .= "<input type='text' name='pseudo' id='pseudo' required></br>";
+        $html .= "<button name='action' value='login'>S'identifier</button>";
+        $html .= "</form>";
+        return $this->layout("Identification", $html);
+    }
+
+    /**
      * Page 1 : Début du tour
      */
     public function pageDebutTour(string $nomJoueur, string $couleur): string {

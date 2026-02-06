@@ -8,6 +8,20 @@ $coord  = $_POST['coord'] ?? null;
 $partie = $_SESSION['partie'];
 
 switch ($partie->getEtatPartie()) {
+
+    case "Login":
+        if ($action === 'login') {
+            $pseudo = trim($_POST['pseudo'] ?? '');
+        }
+
+        if ($pseudo === '') {
+            $_SESSION['erreur'] = "Entre votre pseudo";
+        } else {
+            $partie->setPseudoActuel($pseudo);
+            $partie->setEtatPartie("debut");
+        }
+        break;
+
     case "debut":
         if ($action === 'commencer') {
             $partie->setEtatPartie("ChoixPiece");
