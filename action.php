@@ -7,6 +7,14 @@ $coord  = $_POST['coord'] ?? null;
 // On récupère la partie par référence pour la modifier
 $partie = $_SESSION['partie'];
 
+// vérification : si on a pas de pseudo, redirection vers l'état login
+if ($partie->getPseudoActuel() === '' && $action !== 'login') {
+    $partie->setEtatPartie("Login");
+    $_SESSION['partie'] = $partie;
+    header("Location: index.php");
+    exit();
+}
+
 switch ($partie->getEtatPartie()) {
 
     case "Login":
@@ -18,13 +26,20 @@ switch ($partie->getEtatPartie()) {
             $_SESSION['erreur'] = "Entre votre pseudo";
         } else {
             $partie->setPseudoActuel($pseudo);
-            $partie->setEtatPartie("debut");
+            $partie->setEtatPartie("Home");
         }
         break;
 
-    case "debut":
-        if ($action === 'commencer') {
-            $partie->setEtatPartie("ChoixPiece");
+    case "Home":
+        if ($action === 'start') {
+            $partie->initialiserPartie();
+            $partie->setEtatPartie("debut");
+        }
+
+        if ($action === 'deconnexion') {
+            session_destroy();
+            header("Location: index.php");
+            exit();
         }
         break;
 

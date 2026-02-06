@@ -31,25 +31,29 @@ class CapaciUIGenerator {
     }
 
     /**
-     * Page 1 : Début du tour
+     * Page Home
      */
-    public function pageDebutTour(string $nomJoueur, string $couleur): string {
-        $html = "<p>C'est à votre tour, <strong>$nomJoueur</strong> ($couleur).</p>";
-        $html .= "<form method='POST'><button name='action' value='commencer'>Commencer mon tour</button></form>";
-        return $this->layout("Début du tour", $html);
+    public function pageHome(string $pseudo): string {
+        $html = "<h1>Bienvenue $pseudo</h1>";
+
+        $html .= "<button name='action' value='home'>Créer une nouvelle partie</button> </br>";
+
+        $html .= "Parties non terminées : </br>";
+
+        $html .= "Parties attendant un deuxième joueur : </br>";
+
+        $html .= "<button name='action' value='home'>Consulter les différentes parties terminées</button> </br>";
+
+        $html .= "<form method='POST' action='action.php'>
+                    <button name='action' value='deconnexion'>Quitter la session</button>
+                    </form>
+                    ";
+        return $this->layout("Home", $html);
     }
 
-    /**
-     * Page 2 : Fin du tour
-     */
-    public function pageFinTour(string $nomJoueur): string {
-        $html = "<p>Actions terminées. Veuillez passer la main.</p>";
-        $html .= "<form method='POST'><button name='action' value='terminer'>Finir le tour de $nomJoueur</button></form>";
-        return $this->layout("Fin du tour", $html);
-    }
 
     /**
-     * Page 3 : Confirmation du déplacement
+     * Page: Confirmation du déplacement
      * Affiche le plateau avec la pièce sélectionnée et les destinations possibles
      */
     public function pageConfirmationDeplacement(int $xInit, int $yInit, int $xDest, int $yDest): string {
@@ -64,7 +68,7 @@ class CapaciUIGenerator {
     }
 
     /**
-     * Page 4 : Victoire
+     * Page : Victoire
      */
     public function pageVictoire(string $nomGagnant, Plateau $plateau): string {
         $html = "<h2 class='win-msg'>Félicitations $nomGagnant, vous avez gagné !</h2>";

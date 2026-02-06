@@ -24,11 +24,22 @@ unset($_SESSION['erreur']); // On efface l'erreur après l'avoir récupérée
             </div>
         <?php endif; ?>
 
-        <?php 
+        <?php
+
+        // vérification : si on a pas de pseudo, redirection vers l'état login
+        if ($partie->getPseudoActuel() === '') {
+            $etat = "Login";
+            $partie->setEtatPartie("Login");
+        }
+
         switch ($etat) {
 
             case "Login":
                 echo $ui->pageLogin();
+                break;
+
+            case "Home":
+                echo $ui->pageHome($partie->getPseudoActuel());
                 break;
 
             case "ChoixPiece":
@@ -82,9 +93,9 @@ unset($_SESSION['erreur']); // On efface l'erreur après l'avoir récupérée
                 echo $ui->pageVictoire($partie->getJoueurActuel(), $partie->getPlateau());
                 break;
 
-            default: // Etat "debut"
+            default:
                 echo "<form action='action.php' method='POST'>";
-                echo $ui->pageDebutTour($partie->getJoueurActuel(), $partie->getJoueurActuel());
+                echo $ui->pageHome($partie->getPseudoActuel());
                 echo "</form>";
                 break;
         }

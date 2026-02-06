@@ -18,6 +18,11 @@ if (!isset($_SESSION['partie'])) {
     $partie = $_SESSION['partie'];
 }
 
+// vérification : si on a pas de pseudo, redirection vers l'état login
+if ($partie->getPseudoActuel() === '') {
+    $partie->setEtatPartie("Login");
+}
+
 $ui = new CapaciUIGenerator();
 $erreur = null;
 ?>
