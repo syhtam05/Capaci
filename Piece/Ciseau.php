@@ -15,7 +15,7 @@ class Ciseau extends AbstractPiece {
          * @return bool
          */
 
-        return $cible instanceof Papier;
+        return $cible instanceof Feuille;
     }
 }
 ?>

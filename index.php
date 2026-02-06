@@ -1,42 +1,90 @@
 <?php
-/**
- * INDEX.PHP - Point d'entrée unique
- */
+require_once 'config.php';
 
-// 1. On charge d'abord les fondations (les classes de base)
-// On utilise dirname(__FILE__) pour être sûr de partir de la racine du projet
-require_once 'Piece/AbstractPiece.php';
-require_once 'Piece/Feuille.php';
-require_once 'Piece/Caillou.php';
-require_once 'Piece/Ciseau.php';
+// On récupère les données nécessaires depuis la session (initialisée dans config.php)
+$partie = $_SESSION['partie'];
+$etat = $partie->getEtatPartie();
+$erreur = $_SESSION['erreur'] ?? null;
+unset($_SESSION['erreur']); // On efface l'erreur après l'avoir récupérée
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Capaci Game</title>
+    <link rel="stylesheet" href="CSS/interface.css">
+</head>
+<body>
 
-// 2. On charge ensuite le moteur de jeu
-require_once 'Plateau/Plateau.php';
-require_once 'PartieCapaci.php';
-require_once 'CapaciUIGenerator.php';
+    <div class="game-wrapper">
+        
+        <?php if ($erreur): ?>
+            <div class="error" style="color: red; background: #ffdada; padding: 10px; border-radius: 5px; margin-bottom: 20px;">
+                <?php echo htmlspecialchars($erreur); ?>
+            </div>
+        <?php endif; ?>
 
-session_start();
+        <?php 
+        switch ($etat) {
+            case "ChoixPiece":
+                echo "<div class='info-tour'><h2>Joueur " . $partie->getJoueurActuel() . " : Sélectionnez une pièce</h2></div>";
+                // Tous les clics sur le plateau envoient vers action.php
+                echo "<form action='action.php' method='POST'>";
+                echo $ui->genererPlateauDynamique($partie->getPlateau());
+                echo "</form>";
+                break;
 
-// 3. Initialisation ou récupération de la partie
-if (!isset($_SESSION['partie'])) {
-    $partie = new PartieCapaci();
-    $partie->initialiserPartie();
-    $_SESSION['partie'] = $partie;
-} else {
-    $partie = $_SESSION['partie'];
-}
+            case "ChoixEmplacement":
+                $sel = $_SESSION['selected_piece'];
+                $portee = $partie->getPlateau()->compterVoisins($sel['x'], $sel['y']);
+                
+                echo "<div class='info-tour'>";
+                echo "<h2>Étape 2 : Où déplacer la pièce en (" . $sel['x'] . "," . $sel['y'] . ") ?</h2>";
+                echo "<p>Portée autorisée : <strong>$portee case(s)</strong></p>";
+                
+                // Formulaire séparé pour le bouton annuler
+                echo "<form action='action.php' method='POST'>
+                        <button name='action' value='annuler_selection' class='btn-cancel'>
+                            ← Choisir une autre pièce
+                        </button>
+                    </form>";
+                echo "</div>";
 
-$ui = new CapaciUIGenerator();
+                // Formulaire pour le clic de destination sur le plateau
+                echo "<form action='action.php' method='POST'>";
+                echo $ui->genererPlateauDynamique($partie->getPlateau(), $sel);
+                echo "</form>";
+                break;
 
-// 4. Affichage (Exemple simple pour tester le rendu)
-echo "<html><head><title>Capaci Game</title></head><body>";
-echo "<h2>Joueur actuel : " . $partie->getJoueurActuel() . "</h2>";
+            case "ConfChoix":
+                $dep = $_SESSION['selected_piece'];
+                $dest = $_SESSION['destination'];
+                echo "<div class='info-tour'>";
+                echo "<h2>Confirmer le mouvement ?</h2>";
+                echo "<p>De (" . $dep['x'] . "," . $dep['y'] . ") vers <strong>(" . $dest['x'] . "," . $dest['y'] . ")</strong></p>";
+                
+                echo "<form action='action.php' method='POST'>
+                        <button name='action' value='valider_deplacement' class='btn-confirm' style='background: green; color: white;'>OUI - Valider</button>
+                        <button name='action' value='annuler_deplacement' class='btn-cancel' style='background: red; color: white;'>NON - Annuler</button>
+                      </form>";
+                echo "</div>";
+                
+                // Affichage statique du plateau pour la confirmation
+                echo $ui->genererPlateauDynamique($partie->getPlateau());
+                break;
 
-$action = $_POST['action'] ?? null;
-if ($action === 'commencer') {
-    include 'interface.html';
-} else {
-    echo $ui->pageDebutTour($partie->getJoueurActuel(), $partie->getJoueurActuel());
-}
+            case "Victoire":
+                echo $ui->pageVictoire($partie->getJoueurActuel(), $partie->getPlateau());
+                break;
 
-echo "</body></html>";
+            default: // Etat "debut"
+                echo "<form action='action.php' method='POST'>";
+                echo $ui->pageDebutTour($partie->getJoueurActuel(), $partie->getJoueurActuel());
+                echo "</form>";
+                break;
+        }
+        ?>
+    </div>
+
+</body>
+</html>

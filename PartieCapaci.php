@@ -1,7 +1,5 @@
 <?php
 require_once 'Plateau/Plateau.php';
-// --- CLASSE JEU ---
-
 /**
  * Moteur du jeu Capachi gérant les tours et les conditions de victoire.
  */
@@ -23,19 +21,56 @@ class PartieCapaci {
         $this->etatPartie = "debut";
     }
 
+    public function setEtatPartie(string $nouvelEtat): void {
+        $this->etatPartie = $nouvelEtat;
+    }
+
+    public function getEtatPartie(): string {
+        return $this->etatPartie;
+    }
+
     /**
      * Place les pièces initiales.
      */
     public function initialiserPartie(): void {
-        // Logique pour placer les 12 pièces de chaque joueur sur le plateau
-        // (Exemple simplifié pour une pièce)
-        $this->plateau->ajouterPiece(0, 0, new Papier("Bleu"));
-        $this->plateau->ajouterPiece(0, 1, new Caillou("Bleu"));
-        $this->plateau->ajouterPiece(0, 2, new Ciseau("Bleu"));
-        $this->plateau->ajouterPiece(0, 3, new Caillou("Rouge"));
-        $this->plateau->ajouterPiece(0, 4, new Papier("Rouge"));
-        $this->plateau->ajouterPiece(0, 5, new Ciseau("Rouge"));
-        echo "Partie initialisée.\n";
+        // --- JOUEUR BLEU (Lignes 0 et 1) ---
+        // Ligne 0
+        $this->plateau->ajouterPiece(0, 0, new Feuille("Bleu"));
+        $this->plateau->ajouterPiece(1, 0, new Ciseau("Bleu"));
+        $this->plateau->ajouterPiece(2, 0, new Caillou("Bleu"));
+        $this->plateau->ajouterPiece(3, 0, new Caillou("Bleu"));
+        $this->plateau->ajouterPiece(4, 0, new Ciseau("Bleu"));
+        $this->plateau->ajouterPiece(5, 0, new Feuille("Bleu"));
+        
+        // Ligne 1
+        $this->plateau->ajouterPiece(0, 1, new Ciseau("Bleu"));
+        $this->plateau->ajouterPiece(1, 1, new Caillou("Bleu"));
+        $this->plateau->ajouterPiece(2, 1, new Feuille("Bleu"));
+        $this->plateau->ajouterPiece(3, 1, new Feuille("Bleu"));
+        $this->plateau->ajouterPiece(4, 1, new Caillou("Bleu"));
+        $this->plateau->ajouterPiece(5, 1, new Ciseau("Bleu"));
+
+
+        // --- JOUEUR ROUGE (Lignes 4 et 5) ---
+        // Ligne 4
+        $this->plateau->ajouterPiece(0, 4, new Ciseau("Rouge"));
+        $this->plateau->ajouterPiece(1, 4, new Caillou("Rouge"));
+        $this->plateau->ajouterPiece(2, 4, new Feuille("Rouge"));
+        $this->plateau->ajouterPiece(3, 4, new Feuille("Rouge"));
+        $this->plateau->ajouterPiece(4, 4, new Caillou("Rouge"));
+        $this->plateau->ajouterPiece(5, 4, new Ciseau("Rouge"));
+
+        // Ligne 5
+        $this->plateau->ajouterPiece(0, 5, new Feuille("Rouge"));
+        $this->plateau->ajouterPiece(1, 5, new Ciseau("Rouge"));
+        $this->plateau->ajouterPiece(2, 5, new Caillou("Rouge"));
+        $this->plateau->ajouterPiece(3, 5, new Caillou("Rouge"));
+        $this->plateau->ajouterPiece(4, 5, new Ciseau("Rouge"));
+        $this->plateau->ajouterPiece(5, 5, new Feuille("Rouge"));
+    }
+
+    public function getPlateau(): Plateau {
+        return $this->plateau;
     }
 
     /**
@@ -52,15 +87,13 @@ class PartieCapaci {
     public function verifierVictoire(): bool {
         $adversaire = ($this->joueurActuel === "Bleu") ? "Rouge" : "Bleu";
 
-        // Condition 1 : L'adversaire a perdu une famille complète
+        // Condition 1 : Extermination (L'adversaire n'a plus une famille complète)
         if (!$this->plateau->familleRestante($adversaire)) {
-            echo "Victoire ! L'adversaire a perdu une famille complète.\n";
             return true;
         }
 
-        // Condition 2 : L'adversaire est bloqué
+        // Condition 2 : Immobilisation (L'adversaire ne peut plus bouger aucune pièce)
         if (!$this->plateau->peutEncoreJouer($adversaire)) {
-            echo "Victoire ! L'adversaire est immobilisé.\n";
             return true;
         }
 

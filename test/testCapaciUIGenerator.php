@@ -1,5 +1,5 @@
 <?php
-require_once 'CapaciUIGenerator.php';
+require_once '../CapaciUIGenerator.php';
 
 $generator = new CapaciUIGenerator();
 
@@ -18,7 +18,7 @@ $plateauFinal = [
 <head>
     <meta charset="utf-8">
     <title>Test Run 2 - CapaciUIGenerator</title>
-    <link rel="stylesheet" href="CSS/interface.css">
+    <link rel="stylesheet" href="../CSS/interface.css">
 </head>
 <body>
 

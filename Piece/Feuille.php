@@ -4,7 +4,7 @@ include_once "AbstractPiece.php";
 /**
  * Spécialisation pour la famille Papier.
  */
-class Papier extends AbstractPiece {
+class Feuille extends AbstractPiece {
     public function __construct(string $couleur) {
         $this->couleur = $couleur;
     }

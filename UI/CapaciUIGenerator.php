@@ -55,22 +55,32 @@ class CapaciUIGenerator {
     /**
      * Page 4 : Victoire
      */
-    public function pageVictoire(string $nomGagnant, array $plateauFinal): string {
+    public function pageVictoire(string $nomGagnant, Plateau $plateau): string {
         $html = "<h2 class='win-msg'>Félicitations $nomGagnant, vous avez gagné !</h2>";
-        $html .= $this->genererPlateauStatique($plateauFinal);
-        $html .= "<p><a href='index.php'>Rejouer une partie</a></p>";
+        $html .= $this->genererPlateauDynamique($plateau);
+        $html .= "<p>
+                    <a class='btn-rejouer' href='reset.php'>
+                        REJOUER UNE PARTIE
+                    </a>
+                </p>";
+                
         return $this->layout("Partie Terminée", $html);
     }
 
     /**
-     * Méthode interne pour afficher le plateau (utilisée dans la victoire ou le jeu)
+     * Génère le HTML du plateau 6x6 basé sur l'état actuel de l'objet Plateau
      */
-    public function genererPlateauStatique(array $plateau): string {
-        $html = "<table border='1' class='plateau-final'>";
-        for ($y = 0; $y < count($plateau); $y++) {
+    public function genererPlateauDynamique(Plateau $plateau, ?array $selectedCoord = null): string {
+        $html = "<table border='3' class='plateau-jeu'>";
+        for ($y = 0; $y < 6; $y++) {
             $html .= "<tr>";
-            for ($x = 0; $x < count($plateau[$y]); $x++) {
-                $html .= "<td>" . $this->convertirCase($x, $y, $plateau[$y][$x]) . "</td>";
+            for ($x = 0; $x < 6; $x++) {
+                $piece = $plateau->getPieceA($x, $y);
+                
+                // On vérifie si cette case est celle sélectionnée
+                $is_selected = ($selectedCoord && $selectedCoord['x'] == $x && $selectedCoord['y'] == $y) ? "style='border: 4px solid yellow;'" : "";
+                
+                $html .= "<td $is_selected>" . $this->convertirCase($x, $y, $piece) . "</td>";
             }
             $html .= "</tr>";
         }
@@ -78,9 +88,15 @@ class CapaciUIGenerator {
         return $html;
     }
 
-    private function convertirCase($x, $y, $code): string {
-        if (empty($code)) return $this->caseUI->genererCaseVide($x, $y);
-        $types = ['f' => 'feuille', 'c' => 'ciseau', 'a' => 'caillou'];
-        return $this->caseUI->genererCasePiece($x, $y, $types[$code[0]], $code[1]);
+    private function convertirCase($x, $y, $piece): string {
+        if ($piece === null) {
+            return $this->caseUI->genererCaseVide($x, $y);
+        }
+        
+        // On récupère dynamiquement le type de la classe (Feuille, Caillou, Ciseau)
+        $type = strtolower(get_class($piece)); 
+        $couleur = $piece->getCouleur();
+        
+        return $this->caseUI->genererCasePiece($x, $y, $type, $couleur);
     }
 }

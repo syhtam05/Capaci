@@ -52,7 +52,6 @@ class Plateau {
     /**
      * Compte les pièces sur les 4 côtés (Haut, Bas, Gauche, Droite)
      */
-    // Modification des paramètres de la méthode
     public function compterVoisins(int $x, int $y): int {
             /**
              * @param AbstractPiece $piece
@@ -71,32 +70,30 @@ class Plateau {
     }
 
     /**
-     * Vérifie si le joueur a encore au moins un représentant de chaque famille
+     * Vérifie si le joueur a encore au moins un représentant de CHAQUE famille.
+     * Condition : 0 Caillou, 0 Feuille OU 0 Ciseau = PERDU.
      */
     public function familleRestante(string $couleur): bool {
-        /**
-         * @param string $couleur
-         * @return bool
-         */
-
-        $familles = ['Caillou' => false, 'Papier' => false, 'Ciseau' => false];
+        $familles = ['Caillou' => 0, 'Feuille' => 0, 'Ciseau' => 0];
 
         for ($x = 0; $x < 6; $x++) {
             for ($y = 0; $y < 6; $y++) {
                 $p = $this->getPieceA($x, $y);
                 if ($p && $p->getCouleur() === $couleur) {
-                    $familles[get_class($p)] = true;
+                    $nomClasse = get_class($p);
+                    if (isset($familles[$nomClasse])) {
+                        $familles[$nomClasse]++;
+                    }
                 }
             }
         }
-        // Retourne faux s'il manque une famille
-        return !in_array(false, $familles, true);
+        // Si une des familles est à 0, le joueur a perdu cette condition
+        return ($familles['Caillou'] > 0 && $familles['Feuille'] > 0 && $familles['Ciseau'] > 0);
     }
 
     /**
      * Vérifie si une pièce spécifique peut bouger (voisins > 0)
      */
-    // Modification des paramètres de la méthode
     public function aDesMouvementsPossibles(int $x, int $y): bool {
         /**
          * @param Piece $piece
@@ -107,75 +104,74 @@ class Plateau {
     }
 
     /**
-     * Vérifie si le joueur a au moins une pièce capable de bouger
+     * Vérifie si le joueur a au moins une pièce capable de bouger (portée > 0).
      */
     public function peutEncoreJouer(string $couleur): bool {
-        /**
-         * @param string $couleur
-         * @return bool
-         */
-
         for ($x = 0; $x < 6; $x++) {
             for ($y = 0; $y < 6; $y++) {
                 $p = $this->getPieceA($x, $y);
-                if ($p && $p->getCouleur() === $couleur && $this->aDesMouvementsPossibles($x, $y)) {
-                    return true;
+                // Si la pièce appartient au joueur et qu'elle a au moins 1 voisin (portée > 0)
+                if ($p && $p->getCouleur() === $couleur) {
+                    if ($this->compterVoisins($x, $y) > 0) {
+                        return true;
+                    }
                 }
             }
         }
-        return false;
+        return false; // Immobilisation totale
     }
 
-    // Changement des parametres (on donne directement la piece au lieu des coordonnées)
     public function deplacerPiece(int $x1, int $y1, int $x2, int $y2): void {
-            /**
-             * @param Piece $piece
-             * @param int $x2
-             * @param int $y2
-             */
-
+        $piece = $this->grille[$x1][$y1];
         $this->grille[$x2][$y2] = $piece;
         $this->grille[$x1][$y1] = null;
     }
 
-    // nouvelle methode qui permet de verifier si la piece peut se deplacer sur une case donnée en parametre
+    // methode qui permet de verifier si la piece peut se deplacer sur une case donnée en parametre
     public function verifierCase(int $x1, int $y1, int $x2, int $y2): bool {
-        /**
-         * @param Piece $piece
-         * @param int $x2
-         * @param int $y2
-         * @return bool
-         */
+        $piece = $this->getPieceA($x1, $y1);
+        if ($piece === null) return false;
 
-        if($this->grille[$x2][$y2] != null || $this->getPieceA($x1, $y1)->peutCapturer($this->getPieceA($x2, $y2))) {
-            return true;
-        }
+        // 1. Calcul de la distance maximale autorisée (Portée)
+        $portee = $this->compterVoisins($x1, $y1);
+        
+        // Si 0 voisin, la pièce est immobilisée
+        if ($portee === 0) return false;
 
-        $nbVoisins = compterVoisins($x1, $y1);
         $distX = abs($x2 - $x1);
         $distY = abs($y2 - $y1);
-        if (!($distX <= $nbVoisins && $distY <= $nbVoisins)){
+        $maxDist = max($distX, $distY);
+
+        // 2. Vérification de la distance
+        if ($maxDist > $portee || $maxDist === 0) {
             return false;
         }
 
-        if ($x1 == $x2 && $piece->y != $y2){
-            return true;
+        // 3. Vérification du type de mouvement (Reine : Horizontal, Vertical ou Diagonal)
+        $estHorizontal = ($y1 === $y2);
+        $estVertical   = ($x1 === $x2);
+        $estDiagonal   = ($distX === $distY);
+
+        if (!$estHorizontal && !$estVertical && !$estDiagonal) {
+            return false;
         }
-        if($y1 == $y2 && $x1 != $x2){
-            return true;
+
+        // 4. Vérification de la cible (Règle Shifumi)
+        $cible = $this->getPieceA($x2, $y2);
+
+        if ($cible !== null) {
+            // 4.1. Interdire la prise de ses propres pièces
+            if ($cible->getCouleur() === $piece->getCouleur()) {
+                return false;
+            }
+
+            // 4.2. Appliquer la hiérarchie Shifumi
+            if (!$piece->peutCapturer($cible)) {
+                return false; 
+            }
         }
-        if ($x2 == $x1 - $distX && $y2 ==  - $distX){
-            return true;
-        }
-        if ($x2 == $x1 + $distX && $y2 == $y1 + $distX){
-            return true;
-        }
-        if ($x2 == $x1 - $distX && $y2 == $y1 + $distX){
-            return true;
-        }
-        if ($x2 == $x1 + $distX && $y2 == $y1 - $distX){
-            return true;
-        }
+
+        return true;
     }
 }
 ?>
