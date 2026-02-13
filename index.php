@@ -50,6 +50,10 @@ unset($_SESSION['erreur']); // On efface l'erreur après l'avoir récupérée
                 // Affichage via le générateur d'UI
                 echo $ui->pageHome($pseudo, $mesParties, $enAttente, $terminees);
                 break;
+            
+            case "PartiesTerminées":
+                echo $ui->pageConsulterPartiesFinis();
+                break;
 
             case "ChoixPiece":
                 echo "<div class='info-tour'><h2>Joueur " . $partie->getJoueurActuel() . " : Sélectionnez une pièce</h2></div>";

@@ -58,7 +58,17 @@ switch ($partie->getEtatPartie()) {
             $_SESSION['id_partie'] = (int)$_POST['id_partie'];
             $partie->setEtatPartie("ChoixPiece");
         }
+        elseif ($action === 'consulterTerminees') {
+            $partie->setEtatPartie("PartiesTerminées");
+        }
         break;
+    
+    case "PartiesTerminées":
+        if ($action === 'Retour') {
+            $partie->setEtatPartie("Home");
+        }
+        break;
+        
 
     case "ChoixPiece":
         if ($coord) {
