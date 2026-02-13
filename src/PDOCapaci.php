@@ -3,11 +3,11 @@ namespace App;
 
 class PDOCapaci {
     private static $instance = null;
-    private PDO $db;
+    private \PDO $db;
     
     private function __construct() {
         try {
-            $host = '172.16.20.14';
+            $host = 'localhost';
             $port = '5432';
             $dbname = 'mm234077';
             $user = 'mm234077';
@@ -15,9 +15,9 @@ class PDOCapaci {
 
             $dsn = "pgsql:host=$host;port=$port;dbname=$dbname";
             
-            $this->db = new PDO($dsn, $user, $pass, [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+            $this->db = new \PDO($dsn, $user, $pass, [
+                \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
+                \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC
             ]);
         } catch (PDOException $e) {
             die('Erreur de connexion PostgreSQL : ' . $e->getMessage());
@@ -88,7 +88,7 @@ class PDOCapaci {
             WHERE (joueur1 = ? OR joueur2 = ?) AND etat = 'en_cours'
         ");
         $stmt->execute([$pseudo, $pseudo]);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
     public function getPartiesEnAttente(string $pseudo): array {
@@ -97,7 +97,7 @@ class PDOCapaci {
             WHERE joueur1 != ? AND joueur2 IS NULL AND etat = 'en_attente'
         ");
         $stmt->execute([$pseudo]);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
     /**

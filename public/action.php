@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/../config.php';
 
+use App\PDOCapaci;
+
 $action = $_POST['action'] ?? null;
 $coord  = $_POST['coord'] ?? null;
 $idPartie = $_POST['id_partie'] ?? $_SESSION['id_partie'] ?? null;
