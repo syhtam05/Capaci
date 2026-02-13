@@ -1,14 +1,16 @@
 <?php
 require_once 'config.php';
+require_once 'PDOCapaci.php';
 
 $action = $_POST['action'] ?? null;
 $coord  = $_POST['coord'] ?? null;
+$idPartie = $_POST['id_partie'] ?? $_SESSION['id_partie'] ?? null;
 
-// On récupère la partie par référence pour la modifier
-$partie = $_SESSION['partie'];
+$pdo = PDOCapaci::getInstance();
 
-// vérification : si on a pas de pseudo, redirection vers l'état login
-if ($partie->getPseudoActuel() === '' && $action !== 'login') {
+$partie = $_SESSION['partie'] ?? new PartieCapaci();
+
+if ($partie->getEtatPartie() !== 'Login' && $partie->getPseudoActuel() === '' && $action !== 'login') {
     $partie->setEtatPartie("Login");
     $_SESSION['partie'] = $partie;
     header("Location: index.php");
@@ -20,26 +22,41 @@ switch ($partie->getEtatPartie()) {
     case "Login":
         if ($action === 'login') {
             $pseudo = trim($_POST['pseudo'] ?? '');
-        }
-
-        if ($pseudo === '') {
-            $_SESSION['erreur'] = "Entre votre pseudo";
-        } else {
-            $partie->setPseudoActuel($pseudo);
-            $partie->setEtatPartie("Home");
+            if ($pseudo === '') {
+                $_SESSION['erreur'] = "Entrez votre pseudo";
+            } else {
+                $pdo->getOrCreateJoueur($pseudo); 
+                
+                $_SESSION['pseudo'] = $pseudo;
+                $partie->setPseudoActuel($pseudo);
+                
+                $partie->setEtatPartie("Home");
+            }
         }
         break;
 
     case "Home":
-        if ($action === 'start') {
-            $partie->initialiserPartie();
-            $partie->setEtatPartie("debut");
+        if ($action === 'creerPartie') {
+            $nouvelle = new PartieCapaci();
+            $nouvelle->setPseudoActuel($_SESSION['pseudo']);
+            $nouvelle->initialiserPartie();
+            $nouvelle->setEtatPartie("ChoixPiece");
+            
+            $id = $pdo->insertPartie($nouvelle);
+            $_SESSION['id_partie'] = $id;
+            $partie = $nouvelle;
+        } 
+        elseif ($action === 'rejoindrePartie' && isset($_POST['id_partie'])) {
+            $id = (int)$_POST['id_partie'];
+            $pdo->rejoindrePartie($id, $_SESSION['pseudo']);
+            
+            $data = $pdo->getPartieById($id);
+            $_SESSION['id_partie'] = $id;
+            $partie->setEtatPartie("ChoixPiece");
         }
-
-        if ($action === 'deconnexion') {
-            session_destroy();
-            header("Location: index.php");
-            exit();
+        elseif ($action === 'reprendrePartie' && isset($_POST['id_partie'])) {
+            $_SESSION['id_partie'] = (int)$_POST['id_partie'];
+            $partie->setEtatPartie("ChoixPiece");
         }
         break;
 
@@ -61,7 +78,6 @@ switch ($partie->getEtatPartie()) {
         } elseif ($coord) {
             list($xDest, $yDest) = explode('-', $coord);
             $sel = $_SESSION['selected_piece'];
-            // Vérification des règles de mouvement et de capture
             if ($partie->getPlateau()->verifierCase($sel['x'], $sel['y'], (int)$xDest, (int)$yDest)) {
                 $_SESSION['destination'] = ['x' => (int)$xDest, 'y' => (int)$yDest];
                 $partie->setEtatPartie("ConfChoix");
@@ -80,10 +96,16 @@ switch ($partie->getEtatPartie()) {
                 $partie->setEtatPartie("Victoire");
             } else {
                 $partie->changerJoueurActuel();
-                $partie->setEtatPartie("debut");
+                $partie->setEtatPartie("ChoixPiece");
             }
+
+            if (isset($_SESSION['id_partie'])) {
+                $pdo->updatePartie($_SESSION['id_partie'], $partie);
+            }
+
             unset($_SESSION['selected_piece'], $_SESSION['destination']);
-        } elseif ($action === 'annuler_deplacement') {
+        } 
+        elseif ($action === 'annuler_deplacement') {
             $partie->setEtatPartie("ChoixPiece");
             unset($_SESSION['selected_piece'], $_SESSION['destination']);
         }
@@ -91,5 +113,5 @@ switch ($partie->getEtatPartie()) {
 }
 
 $_SESSION['partie'] = $partie;
-header("Location: index.php"); // On redirige vers l'affichage
+header("Location: index.php");
 exit();

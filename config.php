@@ -6,6 +6,7 @@ require_once 'Piece/Ciseau.php';
 require_once 'Plateau/Plateau.php';
 require_once 'PartieCapaci.php';
 require_once 'UI/CapaciUIGenerator.php';
+require_once 'PDOCapaci.php';
 
 session_start();
 

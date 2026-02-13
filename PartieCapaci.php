@@ -89,12 +89,10 @@ class PartieCapaci {
     public function verifierVictoire(): bool {
         $adversaire = ($this->joueurActuel === "Bleu") ? "Rouge" : "Bleu";
 
-        // Condition 1 : Extermination (L'adversaire n'a plus une famille complète)
         if (!$this->plateau->familleRestante($adversaire)) {
             return true;
         }
 
-        // Condition 2 : Immobilisation (L'adversaire ne peut plus bouger aucune pièce)
         if (!$this->plateau->peutEncoreJouer($adversaire)) {
             return true;
         }
@@ -106,8 +104,8 @@ class PartieCapaci {
         return $this->joueurActuel;
     }
 
-    public function setPseudoActuel(string $pseudo): void {
-        $this->pseudoActuel = $pseudo;
+    public function setPseudoActuel(?string $pseudo): void {
+        $this->pseudoActuel = $pseudo ?? ""; 
     }
 
     public function getPseudoActuel(): string {

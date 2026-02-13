@@ -31,31 +31,71 @@ class CapaciUIGenerator {
     }
 
     /**
-     * Page Home
+     * Page Home : La salle de jeu
      */
-    public function pageHome(string $pseudo): string {
-        $html = "<h1>Bienvenue $pseudo</h1>";
+    public function pageHome(string $pseudo, array $mesParties, array $enAttente, array $terminees): string {
+        $html = "<div class='lobby-container'>";
+        $html .= "<h1>Salle de Jeu</h1>";
+        $html .= "<p>Bienvenue, <strong>" . htmlspecialchars($pseudo) . "</strong></p>";
 
-        $html .= "<button name='action' value='home'>Créer une nouvelle partie</button> </br>";
-
-        $html .= "Parties non terminées : </br>";
-
-        $html .= "Parties attendant un deuxième joueur : </br>";
-
-        $html .= "<button name='action' value='home'>Consulter les différentes parties terminées</button> </br>";
-
-        $html .= "<form method='POST' action='action.php'>
-                    <button name='action' value='deconnexion'>Quitter la session</button>
+        // Bouton Créer
+        $html .= "<section class='create-section'>
+                    <form method='POST' action='action.php'>
+                        <button name='action' value='creerPartie' class='btn-create'>+ Créer une nouvelle partie</button>
                     </form>
-                    ";
-        return $this->layout("Home", $html);
+                </section>";
+
+        // Bloc : Mes Parties en cours
+        $html .= "<h2>Mes Parties en cours</h2>";
+        $html .= "<div class='grid-parties'>";
+        if (empty($mesParties)) {
+            $html .= "<p class='empty'>Vous n'avez aucune partie active.</p>";
+        } else {
+            foreach ($mesParties as $p) {
+                $adversaire = ($p['joueur1'] === $pseudo) ? ($p['joueur2'] ?? "<i>En attente</i>") : $p['joueur1'];
+                $c_est_mon_tour = ($p['joueuractuel'] === ($p['joueur1'] === $pseudo ? "Bleu" : "Rouge"));
+                $status = $c_est_mon_tour ? "<span class='turn-me'>À VOUS</span>" : "<span class='turn-adv'>Adversaire</span>";
+                
+                $html .= "<div class='card-partie'>
+                            <span>vs <strong>$adversaire</strong></span> | $status
+                            <form method='POST' action='action.php' style='display:inline;'>
+                                <input type='hidden' name='id_partie' value='{$p['id']}'>
+                                <button name='action' value='reprendrePartie'>Entrer</button>
+                            </form>
+                        </div>";
+            }
+        }
+        $html .= "</div>";
+
+        // Bloc : Rejoindre une partie
+        $html .= "<h2>Parties à rejoindre</h2>";
+        $html .= "<ul class='list-rejoindre'>";
+        if (empty($enAttente)) {
+            $html .= "<li class='empty'>Aucun joueur n'attend d'adversaire.</li>";
+        } else {
+            foreach ($enAttente as $p) {
+                $html .= "<li>
+                            Partie de <strong>{$p['joueur1']}</strong>
+                            <form method='POST' action='action.php' style='display:inline;'>
+                                <input type='hidden' name='id_partie' value='{$p['id']}'>
+                                <button name='action' value='rejoindrePartie' class='btn-join'>Rejoindre</button>
+                            </form>
+                        </li>";
+            }
+        }
+        $html .= "</ul>";
+
+        $html .= "<hr><div class='footer-lobby'>
+                    <form method='POST' action='action.php'>
+                        <button name='action' value='consulterTerminees'>Archives des parties</button>
+                        <button name='action' value='deconnexion' class='btn-logout'>Quitter la session</button>
+                    </form>
+                </div>";
+        
+        $html .= "</div>";
+        return $this->layout("Accueil", $html);
     }
 
-
-    /**
-     * Page: Confirmation du déplacement
-     * Affiche le plateau avec la pièce sélectionnée et les destinations possibles
-     */
     public function pageConfirmationDeplacement(int $xInit, int $yInit, int $xDest, int $yDest): string {
         $html = "<p>Confirmez-vous le déplacement de la pièce de <strong>($xInit, $yInit)</strong> vers <strong>($xDest, $yDest)</strong> ?</p>";
         $html .= "<form method='POST'>
