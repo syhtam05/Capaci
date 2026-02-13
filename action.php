@@ -63,6 +63,7 @@ switch ($partie->getEtatPartie()) {
             session_destroy();
             header("Location: index.php");
             exit();
+        }
 
         elseif ($action === 'consulterTerminees') {
             $partie->setEtatPartie("PartiesTerminées");
