@@ -85,6 +85,7 @@ class CapaciUIGenerator {
         }
         $html .= "</ul>";
 
+        //Bloc consultations et quitter
         $html .= "<hr><div class='footer-lobby'>
                     <form method='POST' action='action.php'>
                         <button name='action' value='consulterTerminees'>Archives des parties</button>
@@ -94,6 +95,13 @@ class CapaciUIGenerator {
         
         $html .= "</div>";
         return $this->layout("Accueil", $html);
+    }
+
+    public function pageConsulterPartiesFinis() {
+        $html = "<form method='POST' action='action.php'>
+                    <button name='action' value='Retour'>Retour</button>
+                </form>";
+        return $this->layout("Parties Terminées", $html);
     }
 
     public function pageConfirmationDeplacement(int $xInit, int $yInit, int $xDest, int $yDest): string {

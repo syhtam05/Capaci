@@ -1,19 +1,13 @@
-DROP TABLE IF EXISTS PartieCapaci;
-DROP TABLE IF EXISTS JoueurCapaci;
-
 CREATE TABLE JoueurCapaci (
-    id_Joueur INT SERIAL PRIMARY KEY,
-    pseudo VARCHAR(50) UNIQUE NOT NULL
+    pseudo VARCHAR(50) PRIMARY KEY
 );
 
-
-
 CREATE TABLE PartieCapaci (
-    id_Partie INT SERIAL NOT NULL PRIMARY KEY,
-    id_Createur INT NOT NULL,
-    id_Adversaire INT DEFAULT NULL
-    etat_Partie TEXT,
-    est_Termine BOOLEAN NOT NULL,
-    FOREIGN KEY (id_Createur) REFERENCES JoueurCapaci(id_Joueur),
-    FOREIGN KEY (id_Adversaire) REFERENCES JoueurCapaci(id_Joueur)
+    id SERIAL PRIMARY KEY,
+    joueur1 VARCHAR(50) REFERENCES JoueurCapaci(pseudo),
+    joueur2 VARCHAR(50) REFERENCES JoueurCapaci(pseudo),
+    joueurActuel VARCHAR(10), -- 'Bleu' ou 'Rouge'
+    plateauJSON JSONB,        -- Stockage JSON pour le plateau
+    etat VARCHAR(20) DEFAULT 'en_attente', -- 'en_attente', 'en_cours', 'terminee'
+    date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
