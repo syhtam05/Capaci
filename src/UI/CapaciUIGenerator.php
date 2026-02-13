@@ -1,5 +1,5 @@
 <?php
-require_once 'CaseCapaciUI.php';
+namespace App\UI;
 
 class CapaciUIGenerator {
     private $caseUI;

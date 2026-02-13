@@ -1,4 +1,6 @@
 <?php
+namespace App;
+
 class PDOCapaci {
     private static $instance = null;
     private PDO $db;

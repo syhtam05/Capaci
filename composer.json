@@ -1,0 +1,15 @@
+{
+    "name": "casba/capaci",
+    "autoload": {
+        "psr-4": {
+            "Casba\\Capaci\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Mathys MACIA",
+            "email": "casbal2005@gmail.com"
+        }
+    ],
+    "require": {}
+}

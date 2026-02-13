@@ -1,9 +1,10 @@
 <?php
-include_once "AbstractPiece.php";
+namespace App\Piece;
+
 /**
- * Spécialisation pour la famille Caillou.
+ * Spécialisation pour la famille Ciseau.
  */
-class Caillou extends AbstractPiece {
+class Ciseau extends AbstractPiece {
     public function __construct(string $couleur) {
         $this->couleur = $couleur;
     }
@@ -14,7 +15,7 @@ class Caillou extends AbstractPiece {
          * @return bool
          */
 
-        return $cible instanceof Ciseau;
+        return $cible instanceof Feuille;
     }
 }
 ?>

@@ -1,5 +1,5 @@
 <?php
-include_once "AbstractPiece.php";
+namespace App\Piece;
 
 /**
  * Spécialisation pour la famille Papier.

@@ -1,4 +1,5 @@
 <?php
+namespace App\UI;
 
 class CaseCapaciUI {
     public function genererCaseVide(int $x, int $y): string {
