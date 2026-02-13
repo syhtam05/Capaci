@@ -82,9 +82,10 @@ class Plateau {
             for ($y = 0; $y < 6; $y++) {
                 $p = $this->getPieceA($x, $y);
                 if ($p && $p->getCouleur() === $couleur) {
-                    $nomClasse = get_class($p);
-                    if (isset($familles[$nomClasse])) {
-                        $familles[$nomClasse]++;
+                    $parties = explode('\\', get_class($p));
+                    $nomCourt = end($parties);
+                    if (isset($familles[$nomCourt])) {
+                        $familles[$nomCourt]++;
                     }
                 }
             }
