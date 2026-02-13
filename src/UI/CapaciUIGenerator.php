@@ -1,6 +1,8 @@
 <?php
 namespace App\UI;
 
+use App\Plateau\Plateau;
+
 class CapaciUIGenerator {
     private $caseUI;
 

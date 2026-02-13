@@ -1,7 +1,7 @@
 <?php
 namespace App\Plateau;
 
-use App\Piece;
+use App\Piece\AbstractPiece;
 
 /**
  * Gère la logique de la grille de jeu et les règles de mouvement.

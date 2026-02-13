@@ -3,6 +3,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/../config.php';
 
 use App\PDOCapaci;
+use App\PartieCapaci;
 
 $action = $_POST['action'] ?? null;
 $coord  = $_POST['coord'] ?? null;

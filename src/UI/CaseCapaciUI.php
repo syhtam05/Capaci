@@ -12,13 +12,16 @@ class CaseCapaciUI {
      * @param string $couleur 'B' (Bleu) ou 'R' (Rouge)
      */
     public function genererCasePiece(int $x, int $y, string $type, string $couleur): string {
-        // Normalisation pour correspondre au noms de fichiers
-        $nomPiece = strtolower($type) . strtoupper($couleur);
-        $classeCSS = $nomPiece; 
-        $imagePath = "Img/$nomPiece.png";
+        $parties = explode('\\', $type);
+        $nomCourt = end($parties);
+
+        $nomFichier = strtolower($nomCourt) . strtoupper($couleur);
+        
+        $classeCSS = $nomFichier; 
+        $imagePath = "Img/$nomFichier.png";
 
         return "<button class='$classeCSS' name='coord' value='$x-$y'>" .
-               "<img src='$imagePath' alt='$nomPiece'>" .
-               "</button>";
+            "<img src='$imagePath' alt='$nomFichier'>" .
+            "</button>";
     }
 }

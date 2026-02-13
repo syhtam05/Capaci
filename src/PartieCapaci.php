@@ -2,6 +2,9 @@
 namespace App;
 
 use App\Plateau\Plateau;
+use App\Piece\Feuille;
+use App\Piece\Caillou;
+use App\Piece\Ciseau;
 
 /**
  * Moteur du jeu Capachi gérant les tours et les conditions de victoire.

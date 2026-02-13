@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/../config.php';
 
+use App\PDOCapaci;
+
 // On récupère les données nécessaires depuis la session (initialisée dans config.php)
 $partie = $_SESSION['partie'];
 $etat = $partie->getEtatPartie();
