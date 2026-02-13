@@ -2,7 +2,7 @@
 /**
  * Classe de base représentant une pièce du jeu Capachi.
  */
-abstract class AbstractPiece {
+abstract class AbstractPiece implements JsonSerializable{
     /** @var string "Noir" ou "Blanc" */
     protected string $couleur; // "Noir" ou "Blanc"
 
@@ -17,6 +17,13 @@ abstract class AbstractPiece {
          */
 
         return $this->couleur;
+    }
+
+    public function jsonSerialize(): mixed {
+        return [
+            'type' => get_class($this),
+            'couleur' => $this->couleur
+        ];
     }
 }
 ?>

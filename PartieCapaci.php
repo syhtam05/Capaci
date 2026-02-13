@@ -3,7 +3,7 @@ require_once 'Plateau/Plateau.php';
 /**
  * Moteur du jeu Capachi gérant les tours et les conditions de victoire.
  */
-class PartieCapaci {
+class PartieCapaci implements JsonSerializable{
     /** @var string */
     public string $joueur1;
     public string $joueur2;
@@ -87,7 +87,7 @@ class PartieCapaci {
      * @return bool
      */
     public function verifierVictoire(): bool {
-        $adversaire = ($this->joueurActuel === "Bleu") ? "Rouge" : "Bleu";
+        $adversaire = ($this->joueurActuel === $pseudoActuel) ? "Rouge" : "Bleu";
 
         // Condition 1 : Extermination (L'adversaire n'a plus une famille complète)
         if (!$this->plateau->familleRestante($adversaire)) {
@@ -112,6 +112,27 @@ class PartieCapaci {
 
     public function getPseudoActuel(): string {
         return $this->pseudoActuel;
+    }
+
+    public function jsonSerialize(): mixed {
+        return [
+            'joueurActuel' => $this->joueurActuel,
+            'etatPartie' => $this->etatPartie,
+            'plateau' => $this->plateau
+        ];
+    }
+
+    
+    public static function chargerDepuisJSON(string $json): PartieCapaci {
+        $data = json_decode($json, true);
+        $partie = new PartieCapaci();
+        $partie->joueurActuel = $data['joueurActuel'];
+        $partie->etatPartie = $data['etatPartie'];
+        
+        
+        $partie->plateau->restaurerGrille($data['plateau']['grille']);
+        
+        return $partie;
     }
 }
 ?>

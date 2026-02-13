@@ -29,10 +29,10 @@ class Plateau {
             throw new Exception("Coordonnées ($x, $y) hors limites du plateau.");
         }
 
-        // 2. Vérification si la case est déjà prise (optionnel mais conseillé)
+        /*// 2. Vérification si la case est déjà prise (optionnel mais conseillé)
         if ($this->grille[$x][$y] !== null) {
             throw new Exception("La case ($x, $y) est déjà occupée.");
-        }
+        }*/
 
         // 3. Placement de la pièce
         $this->grille[$x][$y] = $piece;
@@ -173,5 +173,22 @@ class Plateau {
 
         return true;
     }
+
+    public function restaurerGrille(array $donneesGrille): void {
+    for ($x = 0; $x < 6; $x++) {
+        for ($y = 0; $y < 6; $y++) {
+            $pieceData = $donneesGrille[$x][$y];
+            
+            if ($pieceData === null) {
+                $this->grille[$x][$y] = null;
+            } else {
+                $type = $pieceData['type']; 
+                $couleur = $pieceData['couleur'];
+                
+                $this->grille[$x][$y] = new $type($couleur);
+            }
+        }
+    }
+}
 }
 ?>

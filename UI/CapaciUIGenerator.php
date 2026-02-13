@@ -36,7 +36,9 @@ class CapaciUIGenerator {
     public function pageHome(string $pseudo): string {
         $html = "<h1>Bienvenue $pseudo</h1>";
 
-        $html .= "<button name='action' value='home'>Créer une nouvelle partie</button> </br>";
+        $html .= "<form method='POST' action='action.php'>
+                    <button name='action' value='start'>Créer une nouvelle partie</button> </br>
+                     </form>";
 
         $html .= "Parties non terminées : </br>";
 

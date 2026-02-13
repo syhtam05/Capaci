@@ -33,7 +33,7 @@ switch ($partie->getEtatPartie()) {
     case "Home":
         if ($action === 'start') {
             $partie->initialiserPartie();
-            $partie->setEtatPartie("debut");
+            $partie->setEtatPartie("ChoixPiece");
         }
 
         if ($action === 'deconnexion') {
@@ -68,7 +68,7 @@ switch ($partie->getEtatPartie()) {
             }
         }
         break;
-
+        
     case "ConfChoix":
         if ($action === 'valider_deplacement') {
             $dep = $_SESSION['selected_piece'];
@@ -76,12 +76,20 @@ switch ($partie->getEtatPartie()) {
             
             $partie->getPlateau()->deplacerPiece($dep['x'], $dep['y'], $dest['x'], $dest['y']);
             
-            if ($partie->verifierVictoire()) {
+            $estFini = $partie->verifierVictoire();
+            
+            if ($estFini) {
                 $partie->setEtatPartie("Victoire");
             } else {
                 $partie->changerJoueurActuel();
                 $partie->setEtatPartie("debut");
             }
+            require_once 'PDOCapaci.php';
+            $dao = PDOCapaci::getInstance();
+            $json = json_encode($partie); 
+            
+            $dao->sauvegarderEtat($_SESSION['id_partie_bdd'], $json, $estFini);
+
             unset($_SESSION['selected_piece'], $_SESSION['destination']);
         } elseif ($action === 'annuler_deplacement') {
             $partie->setEtatPartie("ChoixPiece");
