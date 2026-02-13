@@ -2,7 +2,7 @@
     "name": "casba/capaci",
     "autoload": {
         "psr-4": {
-            "Casba\\Capaci\\": "src/"
+            "App\\": "src/"
         }
     },
     "authors": [

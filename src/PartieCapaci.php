@@ -1,7 +1,7 @@
 <?php
 namespace App;
 
-use App\Plateau;
+use App\Plateau\Plateau;
 
 /**
  * Moteur du jeu Capachi gérant les tours et les conditions de victoire.

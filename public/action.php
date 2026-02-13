@@ -1,6 +1,6 @@
 <?php
-require_once 'config.php';
-require_once 'PDOCapaci.php';
+require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../config.php';
 
 $action = $_POST['action'] ?? null;
 $coord  = $_POST['coord'] ?? null;

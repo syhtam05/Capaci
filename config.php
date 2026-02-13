@@ -1,6 +1,10 @@
 <?php
 require_once __DIR__ . '/vendor/autoload.php';
 
+/*$loader = require __DIR__ . '/vendor/autoload.php';
+// Affiche les chemins enregistrés par Composer (pour debug)
+echo '<pre>'; print_r($loader->getPrefixesPsr4()); echo '</pre>';*/
+
 session_start();
 
 use App\PartieCapaci;

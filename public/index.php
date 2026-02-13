@@ -1,5 +1,6 @@
 <?php
-require_once 'config.php';
+require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../config.php';
 
 // On récupère les données nécessaires depuis la session (initialisée dans config.php)
 $partie = $_SESSION['partie'];
