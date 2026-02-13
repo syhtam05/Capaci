@@ -39,12 +39,20 @@ unset($_SESSION['erreur']); // On efface l'erreur après l'avoir récupérée
                 break;
 
             case "Home":
-                echo $ui->pageHome($partie->getPseudoActuel());
+                $pdo = PDOCapaci::getInstance();
+                $pseudo = $partie->getPseudoActuel();
+
+                // Récupération des données depuis la base de données
+                $mesParties = $pdo->getPartiesJoueur($pseudo);
+                $enAttente  = $pdo->getPartiesEnAttente($pseudo);
+                $terminees  = $pdo->getPartiesTerminees();             
+
+                // Affichage via le générateur d'UI
+                echo $ui->pageHome($pseudo, $mesParties, $enAttente, $terminees);
                 break;
 
             case "ChoixPiece":
                 echo "<div class='info-tour'><h2>Joueur " . $partie->getJoueurActuel() . " : Sélectionnez une pièce</h2></div>";
-                // Tous les clics sur le plateau envoient vers action.php
                 echo "<form action='action.php' method='POST'>";
                 echo $ui->genererPlateauDynamique($partie->getPlateau());
                 echo "</form>";

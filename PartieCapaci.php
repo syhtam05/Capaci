@@ -3,7 +3,7 @@ require_once 'Plateau/Plateau.php';
 /**
  * Moteur du jeu Capachi gérant les tours et les conditions de victoire.
  */
-class PartieCapaci implements JsonSerializable{
+class PartieCapaci {
     /** @var string */
     public string $joueur1;
     public string $joueur2;
@@ -87,14 +87,12 @@ class PartieCapaci implements JsonSerializable{
      * @return bool
      */
     public function verifierVictoire(): bool {
-        $adversaire = ($this->joueurActuel === $pseudoActuel) ? "Rouge" : "Bleu";
+        $adversaire = ($this->joueurActuel === "Bleu") ? "Rouge" : "Bleu";
 
-        // Condition 1 : Extermination (L'adversaire n'a plus une famille complète)
         if (!$this->plateau->familleRestante($adversaire)) {
             return true;
         }
 
-        // Condition 2 : Immobilisation (L'adversaire ne peut plus bouger aucune pièce)
         if (!$this->plateau->peutEncoreJouer($adversaire)) {
             return true;
         }
@@ -106,33 +104,12 @@ class PartieCapaci implements JsonSerializable{
         return $this->joueurActuel;
     }
 
-    public function setPseudoActuel(string $pseudo): void {
-        $this->pseudoActuel = $pseudo;
+    public function setPseudoActuel(?string $pseudo): void {
+        $this->pseudoActuel = $pseudo ?? ""; 
     }
 
     public function getPseudoActuel(): string {
         return $this->pseudoActuel;
-    }
-
-    public function jsonSerialize(): mixed {
-        return [
-            'joueurActuel' => $this->joueurActuel,
-            'etatPartie' => $this->etatPartie,
-            'plateau' => $this->plateau
-        ];
-    }
-
-    
-    public static function chargerDepuisJSON(string $json): PartieCapaci {
-        $data = json_decode($json, true);
-        $partie = new PartieCapaci();
-        $partie->joueurActuel = $data['joueurActuel'];
-        $partie->etatPartie = $data['etatPartie'];
-        
-        
-        $partie->plateau->restaurerGrille($data['plateau']['grille']);
-        
-        return $partie;
     }
 }
 ?>
