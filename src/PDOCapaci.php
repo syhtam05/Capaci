@@ -8,19 +8,19 @@ class PDOCapaci {
     private function __construct() {
         try {
             $host = 'localhost';
-            $port = '5432';
-            $dbname = 'mm234077';
-            $user = 'mm234077';
-            $pass = '20234077';
+            $dbname = 'Capaci';
+            $user = 'root';
+            $pass = '*College.76***';
 
-            $dsn = "pgsql:host=$host;port=$port;dbname=$dbname";
+            $dsn = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
             
             $this->db = new \PDO($dsn, $user, $pass, [
                 \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
-                \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC
+                \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
+                \PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4"
             ]);
-        } catch (PDOException $e) {
-            die('Erreur de connexion PostgreSQL : ' . $e->getMessage());
+        } catch (\PDOException $e) {
+            die('Erreur de connexion MySQL : ' . $e->getMessage());
         }
     }
 
@@ -31,13 +31,10 @@ class PDOCapaci {
         return self::$instance;
     }
 
-    // --- GESTION DES JOUEURS ---
-
     public function getOrCreateJoueur(string $pseudo): void {
         $stmt = $this->db->prepare("
-            INSERT INTO joueurcapaci (pseudo) 
-            VALUES (?) 
-            ON CONFLICT (pseudo) DO NOTHING
+            INSERT IGNORE INTO joueurcapaci (pseudo) 
+            VALUES (?)
         ");
         $stmt->execute([$pseudo]);
     }
@@ -100,9 +97,6 @@ class PDOCapaci {
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Récupère la liste des parties terminées pour l'historique
-     */
     public function getPartiesTerminees(): array {
         $stmt = $this->db->prepare("
             SELECT * FROM PartieCapaci 
