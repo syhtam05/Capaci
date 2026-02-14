@@ -8,19 +8,21 @@ class PDOCapaci {
     private function __construct() {
         try {
             $host = 'localhost';
-            $dbname = 'Capaci';
+            $db   = 'Capaci'; // Remplacez par le nom de votre base
             $user = 'root';
             $pass = '*College.76***';
             $port = "3306";
             $charset = 'utf8mb4';
 
-            $dsn = "mysql:host=$host;dbname=$dbname;charset=$charset;port=$port";
+            $dsn = "mysql:host=$host;dbname=$db;charset=$charset;port=$port";
+
+            $options = [
+                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES   => false,
+            ];
             
-            $this->db = new \PDO($dsn, $user, $pass, [
-                \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
-                \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
-                \PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4"
-            ]);
+            $pdo = new PDO($dsn, $user, $pass, $options);
         } catch (\PDOException $e) {
             die('Erreur de connexion MySQL : ' . $e->getMessage());
         }
