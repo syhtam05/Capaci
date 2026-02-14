@@ -6,7 +6,7 @@ use App\Piece\AbstractPiece;
 /**
  * Gère la logique de la grille de jeu et les règles de mouvement.
  */
-class Plateau {
+class Plateau implements \JsonSerializable{
     /** @var array Grille 2D de 6x6 */
     private array $grille; // Tableau 2D [6][6]
 
@@ -177,21 +177,28 @@ class Plateau {
         return true;
     }
 
+    public function jsonSerialize(): mixed {
+        // On force PHP à inclure la grille dans le JSON
+        return [
+            'grille' => $this->grille
+        ];
+    }
+
     public function restaurerGrille(array $donneesGrille): void {
-    for ($x = 0; $x < 6; $x++) {
-        for ($y = 0; $y < 6; $y++) {
-            $pieceData = $donneesGrille[$x][$y];
-            
-            if ($pieceData === null) {
-                $this->grille[$x][$y] = null;
-            } else {
-                $type = $pieceData['type']; 
-                $couleur = $pieceData['couleur'];
+        for ($x = 0; $x < 6; $x++) {
+            for ($y = 0; $y < 6; $y++) {
+                $pieceData = $donneesGrille[$x][$y];
                 
-                $this->grille[$x][$y] = new $type($couleur);
+                if ($pieceData === null) {
+                    $this->grille[$x][$y] = null;
+                } else {
+                    $type = $pieceData['type']; 
+                    $couleur = $pieceData['couleur'];
+                    
+                    $this->grille[$x][$y] = new $type($couleur);
+                }
             }
         }
     }
-}
 }
 ?>

@@ -9,7 +9,7 @@ use App\Piece\Ciseau;
 /**
  * Moteur du jeu Capachi gérant les tours et les conditions de victoire.
  */
-class PartieCapaci {
+class PartieCapaci implements \JsonSerializable {
     /** @var string */
     public string $joueur1;
     public string $joueur2;
@@ -116,6 +116,35 @@ class PartieCapaci {
 
     public function getPseudoActuel(): string {
         return $this->pseudoActuel;
+    }
+
+    public function jsonSerialize(): mixed {
+        return [
+            'etatPartie'   => $this->etatPartie,
+            'joueurActuel' => $this->joueurActuel,
+            'plateau'      => $this->plateau
+        ];
+    }
+
+    public function chargerDepuisTableau(array $data): void {
+        $this->etatPartie = $data['etatPartie'] ?? 'Login';
+        $this->joueurActuel = $data['joueurActuel'] ?? 1;
+
+        if (isset($data['plateau']['grille'])) {
+            foreach ($data['plateau']['grille'] as $x => $colonne) {
+                foreach ($colonne as $y => $infosPiece) {
+                    if (isset($infosPiece['type'])) {
+                        $classeNom = "App\\Piece\\" . $infosPiece['type'];
+                        
+                        if (class_exists($classeNom)) {
+                            $piece = new $classeNom($infosPiece['couleur']);
+                            
+                            $this->plateau->ajouterPiece((int)$x, (int)$y, $piece);
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 ?>

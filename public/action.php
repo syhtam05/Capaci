@@ -17,6 +17,7 @@ if ($partie->getEtatPartie() !== 'Login' && $partie->getPseudoActuel() === '' &&
     $partie->setEtatPartie("Login");
     $_SESSION['partie'] = $partie;
     header("Location: index.php");
+
     exit();
 }
 
@@ -25,6 +26,7 @@ switch ($partie->getEtatPartie()) {
     case "Login":
         if ($action === 'login') {
             $pseudo = trim($_POST['pseudo'] ?? '');
+
             if ($pseudo === '') {
                 $_SESSION['erreur'] = "Entrez votre pseudo";
             } else {
@@ -36,6 +38,7 @@ switch ($partie->getEtatPartie()) {
                 $partie->setEtatPartie("Home");
             }
         }
+
         break;
 
     case "Home":
@@ -48,35 +51,59 @@ switch ($partie->getEtatPartie()) {
             $id = $pdo->insertPartie($nouvelle);
             $_SESSION['id_partie'] = $id;
             $partie = $nouvelle;
-        } 
-        elseif ($action === 'rejoindrePartie' && isset($_POST['id_partie'])) {
+
+        } elseif ($action === 'rejoindrePartie' && isset($_POST['id_partie'])) {
             $id = (int)$_POST['id_partie'];
+            
             $pdo->rejoindrePartie($id, $_SESSION['pseudo']);
             
             $data = $pdo->getPartieById($id);
-            $_SESSION['id_partie'] = $id;
-            $partie->setEtatPartie("ChoixPiece");
-        }
-        elseif ($action === 'reprendrePartie' && isset($_POST['id_partie'])) {
-            $_SESSION['id_partie'] = (int)$_POST['id_partie'];
-            $partie->setEtatPartie("ChoixPiece");
-        }
+            
+            if ($data) {
+                $_SESSION['id_partie'] = $id;
 
-        elseif ($action === 'deconnexion') {
+                $donnees = json_decode($data['plateaujson'], true);
+                
+                $partie->chargerDepuisTableau($donnees);
+                
+                $partie->setEtatPartie("ChoixPiece");
+                $_SESSION['partie'] = $partie;
+
+                $pdo->updatePartie($id, $partie);
+            }
+
+        } elseif ($action === 'reprendrePartie' && isset($_POST['id_partie'])) {
+            $id = (int)$_POST['id_partie'];
+            $_SESSION['id_partie'] = $id;
+
+            $data = $pdo->getPartieById($id);
+            
+            if ($data) {
+                $donnees = json_decode($data['plateaujson'], true);
+                
+                $partie->chargerDepuisTableau($donnees);
+                
+                $partie->setEtatPartie("ChoixPiece");
+                $_SESSION['partie'] = $partie;
+            }
+
+        } elseif ($action === 'deconnexion') {
             session_destroy();
             header("Location: index.php");
-            exit();
-        }
 
-        elseif ($action === 'consulterTerminees') {
+            exit();
+
+        } elseif ($action === 'consulterTerminees') {
             $partie->setEtatPartie("PartiesTerminées");
         }
+
         break;
     
     case "PartiesTerminées":
         if ($action === 'Retour') {
             $partie->setEtatPartie("Home");
         }
+
         break;
         
 
@@ -84,25 +111,30 @@ switch ($partie->getEtatPartie()) {
         if ($coord) {
             list($x, $y) = explode('-', $coord);
             $piece = $partie->getPlateau()->getPieceA((int)$x, (int)$y);
+
             if ($piece && $piece->getCouleur() === $partie->getJoueurActuel()) {
                 $_SESSION['selected_piece'] = ['x' => (int)$x, 'y' => (int)$y];
                 $partie->setEtatPartie("ChoixEmplacement");
             }
         }
+
         break;
 
     case "ChoixEmplacement":
         if ($action === 'annuler_selection') {
             $partie->setEtatPartie("ChoixPiece");
             unset($_SESSION['selected_piece']);
+
         } elseif ($coord) {
             list($xDest, $yDest) = explode('-', $coord);
             $sel = $_SESSION['selected_piece'];
+
             if ($partie->getPlateau()->verifierCase($sel['x'], $sel['y'], (int)$xDest, (int)$yDest)) {
                 $_SESSION['destination'] = ['x' => (int)$xDest, 'y' => (int)$yDest];
                 $partie->setEtatPartie("ConfChoix");
             }
         }
+
         break;
 
     case "ConfChoix":
@@ -124,11 +156,12 @@ switch ($partie->getEtatPartie()) {
             }
 
             unset($_SESSION['selected_piece'], $_SESSION['destination']);
-        } 
-        elseif ($action === 'annuler_deplacement') {
+
+        } elseif ($action === 'annuler_deplacement') {
             $partie->setEtatPartie("ChoixPiece");
             unset($_SESSION['selected_piece'], $_SESSION['destination']);
         }
+        
         break;
 }
 
