@@ -11,8 +11,10 @@ class PDOCapaci {
             $dbname = 'Capaci';
             $user = 'root';
             $pass = '*College.76***';
+            $port = "3306";
+            $charset = 'utf8mb4';
 
-            $dsn = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
+            $dsn = "mysql:host=$host;dbname=$dbname;charset=$charset;port=$port";
             
             $this->db = new \PDO($dsn, $user, $pass, [
                 \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
