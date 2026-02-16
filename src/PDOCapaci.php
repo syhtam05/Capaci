@@ -37,7 +37,7 @@ class PDOCapaci {
 
     public function getOrCreateJoueur(string $pseudo): void {
         $stmt = $this->db->prepare("
-            INSERT IGNORE INTO joueurcapaci (pseudo) 
+            INSERT IGNORE INTO JoueurCapaci (pseudo) 
             VALUES (?)
         ");
         $stmt->execute([$pseudo]);
