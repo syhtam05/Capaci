@@ -127,6 +127,8 @@ class PartieCapaci implements \JsonSerializable {
     }
 
     public function chargerDepuisTableau(array $data): void {
+        if ($data === null) return;
+        
         $this->etatPartie = $data['etatPartie'] ?? 'Login';
         $this->joueurActuel = $data['joueurActuel'] ?? 1;
 

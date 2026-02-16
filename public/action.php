@@ -62,13 +62,14 @@ switch ($partie->getEtatPartie()) {
             if ($data) {
                 $_SESSION['id_partie'] = $id;
 
-                $donnees = json_decode($data['plateaujson'], true);
+                $donnees = json_decode($data['plateauJSON'], true);
                 
-                $partie->chargerDepuisTableau($donnees);
+                if ($donnees) {
+                    $partie->chargerDepuisTableau($donnees);
+                }
                 
                 $partie->setEtatPartie("ChoixPiece");
                 $_SESSION['partie'] = $partie;
-
                 $pdo->updatePartie($id, $partie);
             }
 
@@ -79,9 +80,11 @@ switch ($partie->getEtatPartie()) {
             $data = $pdo->getPartieById($id);
             
             if ($data) {
-                $donnees = json_decode($data['plateaujson'], true);
+                $donnees = json_decode($data['plateauJSON'], true);
                 
-                $partie->chargerDepuisTableau($donnees);
+                if ($donnees) {
+                    $partie->chargerDepuisTableau($donnees);
+                }
                 
                 $partie->setEtatPartie("ChoixPiece");
                 $_SESSION['partie'] = $partie;
