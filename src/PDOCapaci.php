@@ -7,7 +7,7 @@ class PDOCapaci {
     
     private function __construct() {
         try {
-            $host = 'localhost';
+            $host = '127.0.0.1';
             $db   = 'Capaci'; // Remplacez par le nom de votre base
             $user = 'root';
             $pass = '*College.76***';
