@@ -48,14 +48,16 @@ unset($_SESSION['erreur']); // On efface l'erreur après l'avoir récupérée
                 // Récupération des données depuis la base de données
                 $mesParties = $pdo->getPartiesJoueur($pseudo);
                 $enAttente  = $pdo->getPartiesEnAttente($pseudo);
-                $terminees  = $pdo->getPartiesTerminees();             
 
                 // Affichage via le générateur d'UI
-                echo $ui->pageHome($pseudo, $mesParties, $enAttente, $terminees);
+                echo $ui->pageHome($pseudo, $mesParties, $enAttente);
                 break;
             
-            case "PartiesTerminées":
-                echo $ui->pageConsulterPartiesFinis();
+            case "consulterTerminees":
+                $pdo = PDOCapaci::getInstance();
+                $terminees  = $pdo->getPartiesTerminees();
+
+                echo $ui->pageConsulterPartiesFinis($terminees);
                 break;
 
             case "ChoixPiece":

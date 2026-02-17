@@ -35,7 +35,7 @@ class CapaciUIGenerator {
     /**
      * Page Home : La salle de jeu
      */
-    public function pageHome(string $pseudo, array $mesParties, array $enAttente, array $terminees): string {
+    public function pageHome(string $pseudo, array $mesParties, array $enAttente): string {
         $html = "<div class='lobby-container'>";
         $html .= "<h1>Salle de Jeu</h1>";
         $html .= "<p>Bienvenue, <strong>" . htmlspecialchars($pseudo) . "</strong></p>";
@@ -55,7 +55,7 @@ class CapaciUIGenerator {
         } else {
             foreach ($mesParties as $p) {
                 $adversaire = ($p['joueur1'] === $pseudo) ? ($p['joueur2'] ?? "<i>En attente</i>") : $p['joueur1'];
-                $c_est_mon_tour = ($p['joueuractuel'] === ($p['joueur1'] === $pseudo ? "Bleu" : "Rouge"));
+                $c_est_mon_tour = ($p['joueurActuel'] === ($p['joueur1'] === $pseudo ? "Bleu" : "Rouge"));
                 $status = $c_est_mon_tour ? "<span class='turn-me'>À VOUS</span>" : "<span class='turn-adv'>Adversaire</span>";
                 
                 $html .= "<div class='card-partie'>
@@ -99,8 +99,19 @@ class CapaciUIGenerator {
         return $this->layout("Accueil", $html);
     }
 
-    public function pageConsulterPartiesFinis() {
-        $html = "<form method='POST' action='action.php'>
+    public function pageConsulterPartiesFinis(array $terminees) {
+        $html = "<ul>";
+        foreach ($terminees as $p) {
+            $html .= "<li>
+                            Partie de <strong>{$p['joueur1']}</strong>
+                            <form method='POST' action='action.php' style='display:inline;'>
+                                <input type='hidden' name='id_partie' value='{$p['id']}'>
+                                <button name='action' value='voirPartieFini' class='btn-join'>Rejoindre</button>
+                            </form>
+                        </li>";
+        }
+
+        $html .= "<form method='POST' action='action.php'>
                     <button name='action' value='Retour'>Retour</button>
                 </form>";
         return $this->layout("Parties Terminées", $html);

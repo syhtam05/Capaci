@@ -6,7 +6,6 @@ body {
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    margin: 0;
 }
 
 .game-wrapper {
@@ -16,6 +15,10 @@ body {
     box-shadow: 0 10px 25px rgba(0,0,0,0.1);
     text-align: center;
     max-width: 900px;
+}
+
+.content button {
+    margin-top: 10px;
 }
 
 h2 {

@@ -101,10 +101,29 @@ switch ($partie->getEtatPartie()) {
             exit();
 
         } elseif ($action === 'consulterTerminees') {
-            $partie->setEtatPartie("PartiesTerminées");
+            $partie->setEtatPartie("consulterTerminees");
         }
 
         break;
+
+    case "consulterTerminees":
+        if (isset($_POST['id_partie'])) {
+            $id = (int)$_POST['id_partie'];
+            $_SESSION['id_partie'] = $id;
+
+            $data = $pdo->getPartieById($id);
+            
+            if ($data) {
+                $donnees = json_decode($data['plateauJSON'], true);
+                
+                if ($donnees) {
+                    $partie->chargerDepuisTableau($donnees);
+                }
+                
+                $partie->setEtatPartie("Victoire");
+                $_SESSION['partie'] = $partie;
+            }
+        }
     
     case "PartiesTerminées":
         if ($action === 'Retour') {
