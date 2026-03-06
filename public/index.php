@@ -8,11 +8,33 @@ use App\PDOCapaci;
 $partie = $_SESSION['partie'] ?? null;
 $idPartie = $_SESSION['id_partie'] ?? null;
 $erreur = $_SESSION['erreur'] ?? null;
-unset($_SESSION['erreur']); // On efface l'erreur après l'avoir récupérée
+unset($_SESSION['erreur']); 
 
 $pdo = PDOCapaci::getInstance();
 
-// 1. Vérification de sécurité : si pas de pseudo, retour au Login
+// --- SYNCHRONISATION INTELLIGENTE ---
+if ($idPartie && $partie) {
+    $dataDB = $pdo->getPartieById($idPartie);
+    
+    if ($dataDB) {
+        $monPseudo = $_SESSION['pseudo'] ?? '';
+        $maCouleur = ($monPseudo === $dataDB['joueur1']) ? "Bleu" : "Rouge";
+        
+        // On ne recharge la DB que si :
+        // 1. Ce n'est pas mon tour (pour voir si l'adversaire a fini de jouer)
+        // 2. OU on est encore en salle d'attente
+        // Cela permet de NE PAS écraser la session quand on est en train de sélectionner une pièce
+        if ($partie->getJoueurActuel() !== $maCouleur || $partie->getEtatPartie() === "AttenteJoueur") {
+            $donnees = json_decode($dataDB['plateauJSON'], true);
+            if ($donnees) {
+                $partie->chargerDepuisTableau($donnees);
+                $_SESSION['partie'] = $partie; 
+            }
+        }
+    }
+}
+
+// Détermination de l'état pour l'affichage
 if (!$partie || $partie->getPseudoActuel() === '') {
     $etat = "Login";
 } else {
@@ -23,18 +45,17 @@ if (!$partie || $partie->getPseudoActuel() === '') {
 if ($etat === "AttenteJoueur" && $idPartie) {
     $data = $pdo->getPartieById($idPartie);
     if (!empty($data['joueur2'])) {
-        // Le J2 est arrivé ! On passe au jeu.
         $partie->setEtatPartie("ChoixPiece");
         $etat = "ChoixPiece";
         $_SESSION['partie'] = $partie;
     }
 }
 
-// 3. Déterminer les infos du joueur local pour l'affichage
+// 3. Infos joueurs et Refresh Auto
 $infosJoueurHtml = "";
 if ($idPartie && !in_array($etat, ["Login", "Home", "AttenteJoueur"])) {
     $data = $pdo->getPartieById($idPartie);
-    $monPseudo = $_SESSION['pseudo'];
+    $monPseudo = $_SESSION['pseudo'] ?? '';
     $maCouleur = ($monPseudo === $data['joueur1']) ? "Bleu" : "Rouge";
     $cEstMonTour = ($partie->getJoueurActuel() === $maCouleur);
     
@@ -42,12 +63,14 @@ if ($idPartie && !in_array($etat, ["Login", "Home", "AttenteJoueur"])) {
         <div class='player-status-bar'>
             Vous jouez les : <strong class='color-" . strtolower($maCouleur) . "'>$maCouleur</strong> | 
             Tour actuel : <strong>" . $partie->getJoueurActuel() . "</strong><br>
-            " . ($cEstMonTour ? "<span class='votre-tour'>C'est à VOUS de jouer !</span>" : "<span class='attente'>En attente du coup de l'adversaire...</span>") . "
+            " . ($cEstMonTour 
+                ? "<span class='votre-tour'>C'est à VOUS de jouer !</span>" 
+                : "<span class='attente'>En attente du coup de l'adversaire...</span>") . "
         </div>";
 
-    // Si ce n'est pas mon tour, on rafraîchit pour voir si l'autre a joué
+    // Si ce n'est pas mon tour, on rafraîchit pour détecter le coup adverse
     if (!$cEstMonTour && $etat !== "Victoire") {
-        header("Refresh: 5"); 
+        header("Refresh: 4"); 
     }
 }
 ?>
@@ -61,9 +84,11 @@ if ($idPartie && !in_array($etat, ["Login", "Home", "AttenteJoueur"])) {
         .color-bleu { color: blue; }
         .color-rouge { color: red; }
         .votre-tour { color: green; font-weight: bold; }
+        .attente { color: #f39c12; font-style: italic; }
         .waiting-room { text-align: center; padding: 50px; }
         .loader { border: 8px solid #f3f3f3; border-top: 8px solid #3498db; border-radius: 50%; width: 50px; height: 50px; animation: spin 2s linear infinite; margin: 20px auto; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .plateau-disabled { opacity: 0.7; pointer-events: none; }
     </style>
 </head>
 <body>
@@ -79,8 +104,11 @@ if ($idPartie && !in_array($etat, ["Login", "Home", "AttenteJoueur"])) {
         <?php echo $infosJoueurHtml; ?>
 
         <?php
-        switch ($etat) {
+        // On vérifie si le joueur a le droit de cliquer sur le plateau
+        $maCouleur = (isset($_SESSION['pseudo']) && isset($data) && $_SESSION['pseudo'] === $data['joueur1']) ? "Bleu" : "Rouge";
+        $peutJouer = ($partie && $partie->getJoueurActuel() === $maCouleur);
 
+        switch ($etat) {
             case "Login":
                 echo $ui->pageLogin();
                 break;
@@ -112,9 +140,11 @@ if ($idPartie && !in_array($etat, ["Login", "Home", "AttenteJoueur"])) {
 
             case "ChoixPiece":
                 echo "<div class='info-tour'><h2>Sélectionnez une pièce</h2></div>";
+                echo "<div class='" . ($peutJouer ? "" : "plateau-disabled") . "'>";
                 echo "<form action='action.php' method='POST'>";
+                echo "<input type='hidden' name='id_partie' value='$idPartie'>";
                 echo $ui->genererPlateauDynamique($partie->getPlateau());
-                echo "</form>";
+                echo "</form></div>";
                 break;
 
             case "ChoixEmplacement":
@@ -130,6 +160,7 @@ if ($idPartie && !in_array($etat, ["Login", "Home", "AttenteJoueur"])) {
                 echo "</div>";
 
                 echo "<form action='action.php' method='POST'>";
+                echo "<input type='hidden' name='id_partie' value='$idPartie'>";
                 echo $ui->genererPlateauDynamique($partie->getPlateau(), $sel);
                 echo "</form>";
                 break;
@@ -141,6 +172,7 @@ if ($idPartie && !in_array($etat, ["Login", "Home", "AttenteJoueur"])) {
                 echo "<h2>Confirmer le mouvement ?</h2>";
                 echo "<p>De (" . $dep['x'] . "," . $dep['y'] . ") vers <strong>(" . $dest['x'] . "," . $dest['y'] . ")</strong></p>";
                 echo "<form action='action.php' method='POST'>
+                        <input type='hidden' name='id_partie' value='$idPartie'>
                         <button name='action' value='valider_deplacement' class='btn-confirm' style='background: green; color: white; padding: 10px;'>OUI - Valider</button>
                         <button name='action' value='annuler_deplacement' class='btn-cancel' style='background: red; color: white; padding: 10px;'>NON - Annuler</button>
                       </form>";
@@ -153,7 +185,6 @@ if ($idPartie && !in_array($etat, ["Login", "Home", "AttenteJoueur"])) {
                 break;
 
             default:
-                // Fallback vers Home
                 header("Location: action.php?action=Retour");
                 exit();
         }

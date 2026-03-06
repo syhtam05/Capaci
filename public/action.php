@@ -13,6 +13,11 @@ $action = $_POST['action'] ?? null;
 $coord  = $_POST['coord'] ?? null;
 $idPartie = $_POST['id_partie'] ?? $_SESSION['id_partie'] ?? null;
 
+if (!$partie) {
+    header("Location: index.php");
+    exit();
+}
+
 $pdo = PDOCapaci::getInstance();
 
 $partie = $_SESSION['partie'] ?? new PartieCapaci();
@@ -140,12 +145,25 @@ switch ($partie->getEtatPartie()) {
             list($x, $y) = explode('-', $coord);
             $piece = $partie->getPlateau()->getPieceA((int)$x, (int)$y);
 
-            if ($piece && $piece->getCouleur() === $partie->getJoueurActuel()) {
-                $_SESSION['selected_piece'] = ['x' => (int)$x, 'y' => (int)$y];
-                $partie->setEtatPartie("ChoixEmplacement");
+            if ($piece) {
+                $couleurPiece = strtolower($piece->getCouleur());
+                $tourActuel   = strtolower($partie->getJoueurActuel());
+
+                if ($couleurPiece === $tourActuel) {
+                    // On enregistre la sélection
+                    $_SESSION['selected_piece'] = ['x' => (int)$x, 'y' => (int)$y];
+                    
+                    // On change l'état
+                    $partie->setEtatPartie("ChoixEmplacement");
+                    
+                    // CRUCIAL : On remet l'objet modifié en session AVANT la redirection
+                    $_SESSION['partie'] = $partie;
+                    
+                    header("Location: index.php");
+                    exit();
+                }
             }
         }
-
         break;
 
     case "ChoixEmplacement":

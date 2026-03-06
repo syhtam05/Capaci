@@ -170,20 +170,36 @@ class CapaciUIGenerator {
             return $this->caseUI->genererCaseVide($x, $y);
         }
         
-        $type = strtolower(get_class($piece)); 
-        $couleur = $piece->getCouleur();
+        $type = strtolower((new \ReflectionClass($piece))->getShortName()); 
+        $couleurPiece = $piece->getCouleur();
         
-        // --- NOUVEAU : On récupère les infos de session pour désactiver les boutons ---
         $partie = $_SESSION['partie'];
         $idPartie = $_SESSION['id_partie'];
-        $dataPartie = PDOCapaci::getInstance()->getPartieById($idPartie);
         
-        $monPseudo = $_SESSION['pseudo'];
-        $maCouleur = ($monPseudo === $dataPartie['joueur1']) ? "Bleu" : "Rouge";
+        // Récupérer les données fraîches pour être sûr de qui est J1 et qui est J2
+        $pdo = \App\PDOCapaci::getInstance();
+        $dataPartie = $pdo->getPartieById($idPartie);
         
-        // On désactive si ce n'est pas ma couleur OU si ce n'est pas mon tour
-        $disabled = ($couleur !== $maCouleur || $partie->getJoueurActuel() !== $maCouleur) ? "disabled" : "";
+        $monPseudo = $_SESSION['pseudo'] ?? '';
         
-        return $this->caseUI->genererCasePiece($x, $y, $type, $couleur, $disabled);
+        // Déterminer ma couleur avec sécurité
+        $maCouleur = "";
+        if ($monPseudo === $dataPartie['joueur1']) {
+            $maCouleur = "Bleu";
+        } elseif ($monPseudo === $dataPartie['joueur2']) {
+            $maCouleur = "Rouge";
+        }
+
+        // LOGIQUE D'ACTIVATION :
+        // Le bouton est actif SEULEMENT SI :
+        // 1. C'est ma couleur
+        // 2. C'est le tour de ma couleur
+        // 3. La pièce que je survole est de ma couleur
+        $estMonTour = ($partie->getJoueurActuel() === $maCouleur);
+        $estMaPiece = ($couleurPiece === $maCouleur);
+
+        $disabled = ($estMonTour && $estMaPiece) ? "" : "disabled";
+        
+        return $this->caseUI->genererCasePiece($x, $y, $type, $couleurPiece, $disabled);
     }
 }
