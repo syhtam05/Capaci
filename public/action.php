@@ -167,20 +167,24 @@ switch ($partie->getEtatPartie()) {
         break;
 
     case "ChoixEmplacement":
-        if ($action === 'annuler_selection') {
-            $partie->setEtatPartie("ChoixPiece");
-            unset($_SESSION['selected_piece']);
+        if ($coord) {
+            list($x, $y) = explode('-', $coord);
+            $source = $_SESSION['selected_piece'];
+            
+            // On récupère la pièce qui veut bouger
+            $pieceQuiBouge = $partie->getPlateau()->getPieceA($source['x'], $source['y']);
+            // On regarde ce qu'il y a sur la case cible
+            $pieceCible = $partie->getPlateau()->getPieceA((int)$x, (int)$y);
 
-        } elseif ($coord) {
-            list($xDest, $yDest) = explode('-', $coord);
-            $sel = $_SESSION['selected_piece'];
-
-            if ($partie->getPlateau()->verifierCase($sel['x'], $sel['y'], (int)$xDest, (int)$yDest)) {
-                $_SESSION['destination'] = ['x' => (int)$xDest, 'y' => (int)$yDest];
+            // REGLE : On peut aller sur la case si :
+            // 1. Elle est vide
+            // 2. OU elle contient une pièce d'une couleur DIFFÉRENTE (Capture)
+            if ($pieceCible === null || $pieceCible->getCouleur() !== $pieceQuiBouge->getCouleur()) {
+                $_SESSION['destination'] = ['x' => (int)$x, 'y' => (int)$y];
                 $partie->setEtatPartie("ConfChoix");
+                $_SESSION['partie'] = $partie;
             }
         }
-
         break;
 
     case "ConfChoix":

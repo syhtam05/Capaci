@@ -175,30 +175,42 @@ class CapaciUIGenerator {
         
         $partie = $_SESSION['partie'];
         $idPartie = $_SESSION['id_partie'];
+        $etat = $partie->getEtatPartie();
         
-        // Récupérer les données fraîches pour être sûr de qui est J1 et qui est J2
+        // Récupérer les données fraîches pour identifier le joueur
         $pdo = \App\PDOCapaci::getInstance();
         $dataPartie = $pdo->getPartieById($idPartie);
         
         $monPseudo = $_SESSION['pseudo'] ?? '';
         
-        // Déterminer ma couleur avec sécurité
+        // Déterminer ma couleur
         $maCouleur = "";
-        if ($monPseudo === $dataPartie['joueur1']) {
+        if ($monPseudo === ($dataPartie['joueur1'] ?? '')) {
             $maCouleur = "Bleu";
-        } elseif ($monPseudo === $dataPartie['joueur2']) {
+        } elseif ($monPseudo === ($dataPartie['joueur2'] ?? '')) {
             $maCouleur = "Rouge";
         }
 
-        // LOGIQUE D'ACTIVATION :
-        // Le bouton est actif SEULEMENT SI :
-        // 1. C'est ma couleur
-        // 2. C'est le tour de ma couleur
-        // 3. La pièce que je survole est de ma couleur
         $estMonTour = ($partie->getJoueurActuel() === $maCouleur);
         $estMaPiece = ($couleurPiece === $maCouleur);
+        
+        $disabled = "disabled"; // Par défaut, tout est bloqué
 
-        $disabled = ($estMonTour && $estMaPiece) ? "" : "disabled";
+        if ($estMonTour) {
+            if ($etat === "ChoixPiece") {
+                // Étape 1 : Je ne peux cliquer que sur MES pièces pour les sélectionner
+                if ($estMaPiece) {
+                    $disabled = "";
+                }
+            } 
+            elseif ($etat === "ChoixEmplacement") {
+                // Étape 2 : Je peux cliquer sur les pièces ADVERSES pour les manger
+                // Mais je ne peux pas cliquer sur mes propres pièces (pas d'auto-capture)
+                if (!$estMaPiece) {
+                    $disabled = "";
+                }
+            }
+        }
         
         return $this->caseUI->genererCasePiece($x, $y, $type, $couleurPiece, $disabled);
     }
