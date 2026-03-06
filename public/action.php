@@ -56,7 +56,6 @@ switch ($partie->getEtatPartie()) {
             $nouvelle->setPseudoActuel($_SESSION['pseudo']);
             $nouvelle->initialiserPartie();
             
-            // Au lieu de ChoixPiece, on met en attente
             $nouvelle->setEtatPartie("AttenteJoueur"); 
             
             $id = $pdo->insertPartie($nouvelle);
@@ -171,14 +170,9 @@ switch ($partie->getEtatPartie()) {
             list($x, $y) = explode('-', $coord);
             $source = $_SESSION['selected_piece'];
             
-            // On récupère la pièce qui veut bouger
             $pieceQuiBouge = $partie->getPlateau()->getPieceA($source['x'], $source['y']);
-            // On regarde ce qu'il y a sur la case cible
             $pieceCible = $partie->getPlateau()->getPieceA((int)$x, (int)$y);
 
-            // REGLE : On peut aller sur la case si :
-            // 1. Elle est vide
-            // 2. OU elle contient une pièce d'une couleur DIFFÉRENTE (Capture)
             if ($pieceCible === null || $pieceCible->getCouleur() !== $pieceQuiBouge->getCouleur()) {
                 $_SESSION['destination'] = ['x' => (int)$x, 'y' => (int)$y];
                 $partie->setEtatPartie("ConfChoix");

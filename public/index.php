@@ -4,7 +4,6 @@ require_once __DIR__ . '/../config.php';
 
 use App\PDOCapaci;
 
-// On récupère les données depuis la session
 $partie = $_SESSION['partie'] ?? null;
 $idPartie = $_SESSION['id_partie'] ?? null;
 $erreur = $_SESSION['erreur'] ?? null;
@@ -12,7 +11,6 @@ unset($_SESSION['erreur']);
 
 $pdo = PDOCapaci::getInstance();
 
-// --- SYNCHRONISATION INTELLIGENTE ---
 if ($idPartie && $partie) {
     $dataDB = $pdo->getPartieById($idPartie);
     
@@ -20,10 +18,6 @@ if ($idPartie && $partie) {
         $monPseudo = $_SESSION['pseudo'] ?? '';
         $maCouleur = ($monPseudo === $dataDB['joueur1']) ? "Bleu" : "Rouge";
         
-        // On ne recharge la DB que si :
-        // 1. Ce n'est pas mon tour (pour voir si l'adversaire a fini de jouer)
-        // 2. OU on est encore en salle d'attente
-        // Cela permet de NE PAS écraser la session quand on est en train de sélectionner une pièce
         if ($partie->getJoueurActuel() !== $maCouleur || $partie->getEtatPartie() === "AttenteJoueur") {
             $donnees = json_decode($dataDB['plateauJSON'], true);
             if ($donnees) {
@@ -34,14 +28,13 @@ if ($idPartie && $partie) {
     }
 }
 
-// Détermination de l'état pour l'affichage
 if (!$partie || $partie->getPseudoActuel() === '') {
     $etat = "Login";
 } else {
     $etat = $partie->getEtatPartie();
 }
 
-// 2. Logique d'attente du Joueur 2
+// Logique d'attente du Joueur 2
 if ($etat === "AttenteJoueur" && $idPartie) {
     $data = $pdo->getPartieById($idPartie);
     if (!empty($data['joueur2'])) {
@@ -51,9 +44,11 @@ if ($etat === "AttenteJoueur" && $idPartie) {
     }
 }
 
-// 3. Infos joueurs et Refresh Auto
+// Préparation des infos joueurs et de la meta de rafraîchissement
 $infosJoueurHtml = "";
-if ($idPartie && !in_array($etat, ["Login", "Home", "AttenteJoueur"])) {
+$metaRefresh = "";
+
+if ($idPartie && !in_array($etat, ["Login", "Home", "AttenteJoueur", "consulterTerminees"])) {
     $data = $pdo->getPartieById($idPartie);
     $monPseudo = $_SESSION['pseudo'] ?? '';
     $maCouleur = ($monPseudo === $data['joueur1']) ? "Bleu" : "Rouge";
@@ -68,10 +63,15 @@ if ($idPartie && !in_array($etat, ["Login", "Home", "AttenteJoueur"])) {
                 : "<span class='attente'>En attente du coup de l'adversaire...</span>") . "
         </div>";
 
-    // Si ce n'est pas mon tour, on rafraîchit pour détecter le coup adverse
+    // Remplacement du Header Refresh PHP par une balise Meta pour plus de fiabilité visuelle
     if (!$cEstMonTour && $etat !== "Victoire") {
-        header("Refresh: 4"); 
+        $metaRefresh = "<meta http-equiv='refresh' content='4'>";
     }
+}
+
+// Cas spécifique de l'attente d'un adversaire
+if ($etat === "AttenteJoueur") {
+    $metaRefresh = "<meta http-equiv='refresh' content='3'>";
 }
 ?>
 <!DOCTYPE html>
@@ -79,17 +79,8 @@ if ($idPartie && !in_array($etat, ["Login", "Home", "AttenteJoueur"])) {
 <head>
     <meta charset="UTF-8">
     <title>Capaci Game</title>
+    <?php echo $metaRefresh; ?>
     <link rel="stylesheet" href="CSS/interface.css">
-    <style>
-        .color-bleu { color: blue; }
-        .color-rouge { color: red; }
-        .votre-tour { color: green; font-weight: bold; }
-        .attente { color: #f39c12; font-style: italic; }
-        .waiting-room { text-align: center; padding: 50px; }
-        .loader { border: 8px solid #f3f3f3; border-top: 8px solid #3498db; border-radius: 50%; width: 50px; height: 50px; animation: spin 2s linear infinite; margin: 20px auto; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .plateau-disabled { opacity: 0.7; pointer-events: none; }
-    </style>
 </head>
 <body>
 
@@ -104,7 +95,6 @@ if ($idPartie && !in_array($etat, ["Login", "Home", "AttenteJoueur"])) {
         <?php echo $infosJoueurHtml; ?>
 
         <?php
-        // On vérifie si le joueur a le droit de cliquer sur le plateau
         $maCouleur = (isset($_SESSION['pseudo']) && isset($data) && $_SESSION['pseudo'] === $data['joueur1']) ? "Bleu" : "Rouge";
         $peutJouer = ($partie && $partie->getJoueurActuel() === $maCouleur);
 
@@ -129,7 +119,6 @@ if ($idPartie && !in_array($etat, ["Login", "Home", "AttenteJoueur"])) {
                     <form action='action.php' method='POST'>
                         <button name='action' value='Retour' class='btn-cancel'>Annuler et quitter</button>
                     </form>
-                    <script>setTimeout(function(){ location.reload(); }, 3000);</script>
                 </div>";
                 break;
             
@@ -185,8 +174,13 @@ if ($idPartie && !in_array($etat, ["Login", "Home", "AttenteJoueur"])) {
                 break;
 
             default:
-                header("Location: action.php?action=Retour");
-                exit();
+                // Redirection sécurisée si l'état est inconnu
+                if (!headers_sent()) {
+                    header("Location: action.php?action=Retour");
+                    exit();
+                }
+                echo "<meta http-equiv='refresh' content='0;url=action.php?action=Retour'>";
+                break;
         }
         ?>
     </div>

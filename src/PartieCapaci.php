@@ -132,15 +132,12 @@ class PartieCapaci implements \JsonSerializable {
         $this->etatPartie = $data['etatPartie'] ?? 'Login';
         $this->joueurActuel = $data['joueurActuel'] ?? "Bleu";
 
-        // IMPORTANT : On vide le plateau avant de reconstruire
         $this->plateau = new \App\Plateau\Plateau(); 
 
         if (isset($data['plateau']['grille'])) {
             foreach ($data['plateau']['grille'] as $x => $colonne) {
                 foreach ($colonne as $y => $infosPiece) {
                     if (isset($infosPiece['type'])) {
-                        // Vérifie que le nom de la classe est BIEN formé
-                        // Si tes classes sont dans App\Piece, il faut le préfixe
                         $typeCourt = ucfirst(strtolower($infosPiece['type'])); // feuille -> Feuille
                         $classeNom = "App\\Piece\\" . $typeCourt;
                         

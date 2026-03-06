@@ -198,14 +198,11 @@ class CapaciUIGenerator {
 
         if ($estMonTour) {
             if ($etat === "ChoixPiece") {
-                // Étape 1 : Je ne peux cliquer que sur MES pièces pour les sélectionner
                 if ($estMaPiece) {
                     $disabled = "";
                 }
             } 
             elseif ($etat === "ChoixEmplacement") {
-                // Étape 2 : Je peux cliquer sur les pièces ADVERSES pour les manger
-                // Mais je ne peux pas cliquer sur mes propres pièces (pas d'auto-capture)
                 if (!$estMaPiece) {
                     $disabled = "";
                 }

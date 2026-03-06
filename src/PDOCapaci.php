@@ -8,7 +8,7 @@ class PDOCapaci {
     private function __construct() {
         try {
             $host = '127.0.0.1';
-            $db   = 'Capaci'; // Remplacez par le nom de votre base
+            $db   = 'Capaci';
             $user = 'root';
             $pass = '*College.76***';
             $port = "3306";
