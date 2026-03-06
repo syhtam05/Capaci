@@ -7,11 +7,10 @@ class CaseCapaciUI {
     }
 
     /**
-     * Génère une case avec une pièce (Feuille, Ciseau, Caillou)
-     * @param string $type 'feuille', 'ciseau' ou 'caillou'
-     * @param string $couleur 'B' (Bleu) ou 'R' (Rouge)
+     * Génère une case avec une pièce
+     * AJOUT du paramètre $disabled à la fin
      */
-    public function genererCasePiece(int $x, int $y, string $type, string $couleur): string {
+    public function genererCasePiece(int $x, int $y, string $type, string $couleur, string $disabled = ""): string {
         $parties = explode('\\', $type);
         $nomCourt = end($parties);
 
@@ -20,7 +19,8 @@ class CaseCapaciUI {
         $classeCSS = $nomFichier; 
         $imagePath = "Img/$nomFichier.png";
 
-        return "<button class='$classeCSS' name='coord' value='$x-$y'>" .
+        // On insère la variable $disabled dans la balise <button>
+        return "<button class='$classeCSS' name='coord' value='$x-$y' $disabled>" .
             "<img src='$imagePath' alt='$nomFichier'>" .
             "</button>";
     }

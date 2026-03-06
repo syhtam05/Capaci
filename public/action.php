@@ -50,7 +50,9 @@ switch ($partie->getEtatPartie()) {
             $nouvelle = new PartieCapaci();
             $nouvelle->setPseudoActuel($_SESSION['pseudo']);
             $nouvelle->initialiserPartie();
-            $nouvelle->setEtatPartie("ChoixPiece");
+            
+            // Au lieu de ChoixPiece, on met en attente
+            $nouvelle->setEtatPartie("AttenteJoueur"); 
             
             $id = $pdo->insertPartie($nouvelle);
             $_SESSION['id_partie'] = $id;

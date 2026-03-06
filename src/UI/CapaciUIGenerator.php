@@ -2,6 +2,7 @@
 namespace App\UI;
 
 use App\Plateau\Plateau;
+use App\PDOCapaci;
 
 class CapaciUIGenerator {
     private $caseUI;
@@ -13,7 +14,7 @@ class CapaciUIGenerator {
     /**
      * Méthode utilitaire pour encapsuler le contenu dans une structure HTML de base
      */
-    private function layout(string $titre, string $contenu): string {
+    public function layout(string $titre, string $contenu): string {
         return "
         <div class='game-container'>
             <h1>$titre</h1>
@@ -169,10 +170,20 @@ class CapaciUIGenerator {
             return $this->caseUI->genererCaseVide($x, $y);
         }
         
-        // On récupère dynamiquement le type de la classe (Feuille, Caillou, Ciseau)
         $type = strtolower(get_class($piece)); 
         $couleur = $piece->getCouleur();
         
-        return $this->caseUI->genererCasePiece($x, $y, $type, $couleur);
+        // --- NOUVEAU : On récupère les infos de session pour désactiver les boutons ---
+        $partie = $_SESSION['partie'];
+        $idPartie = $_SESSION['id_partie'];
+        $dataPartie = PDOCapaci::getInstance()->getPartieById($idPartie);
+        
+        $monPseudo = $_SESSION['pseudo'];
+        $maCouleur = ($monPseudo === $dataPartie['joueur1']) ? "Bleu" : "Rouge";
+        
+        // On désactive si ce n'est pas ma couleur OU si ce n'est pas mon tour
+        $disabled = ($couleur !== $maCouleur || $partie->getJoueurActuel() !== $maCouleur) ? "disabled" : "";
+        
+        return $this->caseUI->genererCasePiece($x, $y, $type, $couleur, $disabled);
     }
 }
