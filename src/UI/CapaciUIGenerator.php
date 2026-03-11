@@ -11,9 +11,6 @@ class CapaciUIGenerator {
         $this->caseUI = new CaseCapaciUI();
     }
 
-    /**
-     * Méthode utilitaire pour encapsuler le contenu dans une structure HTML de base
-     */
     public function layout(string $titre, string $contenu): string {
         return "
         <div class='game-container'>
@@ -22,9 +19,6 @@ class CapaciUIGenerator {
         </div>";
     }
 
-    /**
-     * Page Login : Identification du joueur
-     */
     public function pageLogin(): string {
         $html = "<form method='POST' action='action.php'>";
         $html .= "<input type='text' name='pseudo' id='pseudo' required></br>";
@@ -33,22 +27,17 @@ class CapaciUIGenerator {
         return $this->layout("Identification", $html);
     }
 
-    /**
-     * Page Home : La salle de jeu
-     */
     public function pageHome(string $pseudo, array $mesParties, array $enAttente): string {
         $html = "<div class='lobby-container'>";
         $html .= "<h1>Salle de Jeu</h1>";
         $html .= "<p>Bienvenue, <strong>" . htmlspecialchars($pseudo) . "</strong></p>";
 
-        // Bouton Créer
         $html .= "<section class='create-section'>
                     <form method='POST' action='action.php'>
                         <button name='action' value='creerPartie' class='btn-create'>+ Créer une nouvelle partie</button>
                     </form>
                 </section>";
 
-        // Bloc : Mes Parties en cours
         $html .= "<h2>Mes Parties en cours</h2>";
         $html .= "<div class='grid-parties'>";
         if (empty($mesParties)) {
@@ -70,7 +59,6 @@ class CapaciUIGenerator {
         }
         $html .= "</div>";
 
-        // Bloc : Rejoindre une partie
         $html .= "<h2>Parties à rejoindre</h2>";
         $html .= "<ul class='list-rejoindre'>";
         if (empty($enAttente)) {
@@ -88,7 +76,6 @@ class CapaciUIGenerator {
         }
         $html .= "</ul>";
 
-        //Bloc consultations et quitter
         $html .= "<hr><div class='footer-lobby'>
                     <form method='POST' action='action.php'>
                         <button name='action' value='consulterTerminees'>Archives des parties</button>
@@ -129,9 +116,6 @@ class CapaciUIGenerator {
         return $this->layout("Confirmation", $html);
     }
 
-    /**
-     * Page : Victoire
-     */
     public function pageVictoire(string $nomGagnant, Plateau $plateau): string {
         $html = "<h2 class='win-msg'>Félicitations $nomGagnant, vous avez gagné !</h2>";
         $html .= $this->genererPlateauDynamique($plateau);
@@ -144,9 +128,6 @@ class CapaciUIGenerator {
         return $this->layout("Partie Terminée", $html);
     }
 
-    /**
-     * Génère le HTML du plateau 6x6 basé sur l'état actuel de l'objet Plateau
-     */
     public function genererPlateauDynamique(Plateau $plateau, ?array $selectedCoord = null): string {
         $html = "<table border='3' class='plateau-jeu'>";
         for ($y = 0; $y < 6; $y++) {
@@ -154,7 +135,6 @@ class CapaciUIGenerator {
             for ($x = 0; $x < 6; $x++) {
                 $piece = $plateau->getPieceA($x, $y);
                 
-                // On vérifie si cette case est celle sélectionnée
                 $is_selected = ($selectedCoord && $selectedCoord['x'] == $x && $selectedCoord['y'] == $y) ? "style='border: 4px solid yellow;'" : "";
                 
                 $html .= "<td $is_selected>" . $this->convertirCase($x, $y, $piece) . "</td>";
@@ -177,13 +157,11 @@ class CapaciUIGenerator {
         $idPartie = $_SESSION['id_partie'];
         $etat = $partie->getEtatPartie();
         
-        // Récupérer les données fraîches pour identifier le joueur
         $pdo = \App\PDOCapaci::getInstance();
         $dataPartie = $pdo->getPartieById($idPartie);
         
         $monPseudo = $_SESSION['pseudo'] ?? '';
         
-        // Déterminer ma couleur
         $maCouleur = "";
         if ($monPseudo === ($dataPartie['joueur1'] ?? '')) {
             $maCouleur = "Bleu";
@@ -194,7 +172,7 @@ class CapaciUIGenerator {
         $estMonTour = ($partie->getJoueurActuel() === $maCouleur);
         $estMaPiece = ($couleurPiece === $maCouleur);
         
-        $disabled = "disabled"; // Par défaut, tout est bloqué
+        $disabled = "disabled";
 
         if ($estMonTour) {
             if ($etat === "ChoixPiece") {

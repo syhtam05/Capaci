@@ -6,22 +6,14 @@ use App\Piece\Feuille;
 use App\Piece\Caillou;
 use App\Piece\Ciseau;
 
-/**
- * Moteur du jeu Capachi gérant les tours et les conditions de victoire.
- */
 class PartieCapaci implements \JsonSerializable {
-    /** @var string */
     public string $joueur1;
     public string $joueur2;
     private string $joueurActuel;
     private string $pseudoActuel;
     public string $etatPartie;
-    /** @var Plateau */
     private Plateau $plateau;
 
-    /**
-     * Initialise une nouvelle partie.
-     */
     public function __construct() {
         $this->plateau = new Plateau();
         $this->joueurActuel = "Bleu";
@@ -37,12 +29,7 @@ class PartieCapaci implements \JsonSerializable {
         return $this->etatPartie;
     }
 
-    /**
-     * Place les pièces initiales.
-     */
     public function initialiserPartie(): void {
-        // --- JOUEUR BLEU (Lignes 0 et 1) ---
-        // Ligne 0
         $this->plateau->ajouterPiece(0, 0, new Feuille("Bleu"));
         $this->plateau->ajouterPiece(1, 0, new Ciseau("Bleu"));
         $this->plateau->ajouterPiece(2, 0, new Caillou("Bleu"));
@@ -50,7 +37,6 @@ class PartieCapaci implements \JsonSerializable {
         $this->plateau->ajouterPiece(4, 0, new Ciseau("Bleu"));
         $this->plateau->ajouterPiece(5, 0, new Feuille("Bleu"));
         
-        // Ligne 1
         $this->plateau->ajouterPiece(0, 1, new Ciseau("Bleu"));
         $this->plateau->ajouterPiece(1, 1, new Caillou("Bleu"));
         $this->plateau->ajouterPiece(2, 1, new Feuille("Bleu"));
@@ -58,9 +44,6 @@ class PartieCapaci implements \JsonSerializable {
         $this->plateau->ajouterPiece(4, 1, new Caillou("Bleu"));
         $this->plateau->ajouterPiece(5, 1, new Ciseau("Bleu"));
 
-
-        // --- JOUEUR ROUGE (Lignes 4 et 5) ---
-        // Ligne 4
         $this->plateau->ajouterPiece(0, 4, new Ciseau("Rouge"));
         $this->plateau->ajouterPiece(1, 4, new Caillou("Rouge"));
         $this->plateau->ajouterPiece(2, 4, new Feuille("Rouge"));
@@ -68,7 +51,6 @@ class PartieCapaci implements \JsonSerializable {
         $this->plateau->ajouterPiece(4, 4, new Caillou("Rouge"));
         $this->plateau->ajouterPiece(5, 4, new Ciseau("Rouge"));
 
-        // Ligne 5
         $this->plateau->ajouterPiece(0, 5, new Feuille("Rouge"));
         $this->plateau->ajouterPiece(1, 5, new Ciseau("Rouge"));
         $this->plateau->ajouterPiece(2, 5, new Caillou("Rouge"));
@@ -81,17 +63,10 @@ class PartieCapaci implements \JsonSerializable {
         return $this->plateau;
     }
 
-    /**
-     * Alterne entre les joueurs Bleu et Rouge.
-     */
     public function changerJoueurActuel(): void {
         $this->joueurActuel = ($this->joueurActuel === "Bleu") ? "Rouge" : "Bleu";
     }
 
-    /**
-     * Vérifie si une condition de fin de partie est remplie.
-     * @return bool
-     */
     public function verifierVictoire(): bool {
         $adversaire = ($this->joueurActuel === "Bleu") ? "Rouge" : "Bleu";
 
@@ -138,7 +113,7 @@ class PartieCapaci implements \JsonSerializable {
             foreach ($data['plateau']['grille'] as $x => $colonne) {
                 foreach ($colonne as $y => $infosPiece) {
                     if (isset($infosPiece['type'])) {
-                        $typeCourt = ucfirst(strtolower($infosPiece['type'])); // feuille -> Feuille
+                        $typeCourt = ucfirst(strtolower($infosPiece['type']));
                         $classeNom = "App\\Piece\\" . $typeCourt;
                         
                         if (class_exists($classeNom)) {

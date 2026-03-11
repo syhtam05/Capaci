@@ -1,5 +1,4 @@
 <?php
-// FORCE L'AFFICHAGE DES ERREURS
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
@@ -149,13 +148,10 @@ switch ($partie->getEtatPartie()) {
                 $tourActuel   = strtolower($partie->getJoueurActuel());
 
                 if ($couleurPiece === $tourActuel) {
-                    // On enregistre la sélection
                     $_SESSION['selected_piece'] = ['x' => (int)$x, 'y' => (int)$y];
                     
-                    // On change l'état
                     $partie->setEtatPartie("ChoixEmplacement");
                     
-                    // CRUCIAL : On remet l'objet modifié en session AVANT la redirection
                     $_SESSION['partie'] = $partie;
                     
                     header("Location: index.php");

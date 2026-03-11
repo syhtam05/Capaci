@@ -34,7 +34,6 @@ if (!$partie || $partie->getPseudoActuel() === '') {
     $etat = $partie->getEtatPartie();
 }
 
-// Logique d'attente du Joueur 2
 if ($etat === "AttenteJoueur" && $idPartie) {
     $data = $pdo->getPartieById($idPartie);
     if (!empty($data['joueur2'])) {
@@ -44,7 +43,6 @@ if ($etat === "AttenteJoueur" && $idPartie) {
     }
 }
 
-// Préparation des infos joueurs et de la meta de rafraîchissement
 $infosJoueurHtml = "";
 $metaRefresh = "";
 
@@ -63,13 +61,11 @@ if ($idPartie && !in_array($etat, ["Login", "Home", "AttenteJoueur", "consulterT
                 : "<span class='attente'>En attente du coup de l'adversaire...</span>") . "
         </div>";
 
-    // Remplacement du Header Refresh PHP par une balise Meta pour plus de fiabilité visuelle
     if (!$cEstMonTour && $etat !== "Victoire") {
         $metaRefresh = "<meta http-equiv='refresh' content='4'>";
     }
 }
 
-// Cas spécifique de l'attente d'un adversaire
 if ($etat === "AttenteJoueur") {
     $metaRefresh = "<meta http-equiv='refresh' content='3'>";
 }
@@ -174,7 +170,6 @@ if ($etat === "AttenteJoueur") {
                 break;
 
             default:
-                // Redirection sécurisée si l'état est inconnu
                 if (!headers_sent()) {
                     header("Location: action.php?action=Retour");
                     exit();
